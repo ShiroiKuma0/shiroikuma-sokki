@@ -725,7 +725,8 @@ internal fun DropdownMenu(
         properties = properties,
         shape = shape,
         containerColor = containerColor,
-        border = BorderStroke(1.dp, palette.border.toComposeColor()),
+        // Fork: the 白い熊 速記 UI page owns the border's colour and width.
+        border = sokkiSurfaceBorder(),
     ) {
         // A menu or tip opened from inside this one hangs off its own row, not beside the rail.
         CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW) { content() }
