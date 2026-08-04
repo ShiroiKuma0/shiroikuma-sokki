@@ -398,6 +398,9 @@ class DocumentCodec(
         for (c in cuts) j.beginArray().value(c.x).value(c.y).value(c.nx).value(c.ny).endArray()
         j.endArray()
     }
+    /** The style defaults, hoisted out of the per-stroke write: [writeStroke] omits any optional
+     *  field still sitting at its default, and a manifest can hold thousands of strokes. */
+    private val DEFAULT_CONFIG = ToolConfig()
 
     private fun writeStroke(j: JsonWrite, s: Stroke) {
         // Per-sample time and kept width are only meaningful to the speed pen, so they're written as
@@ -437,6 +440,12 @@ class DocumentCodec(
             if (s.config.highlighterInverse) j.name("highlighter_inverse").value(true)
         }
         if (s.config.opacityEnabled) j.name("opacity").value(s.config.opacity)
+        // The pressure band and response curve: style, so they travel with the stroke and it
+        // reloads as drawn even after the pen is recalibrated. Written only when moved off the
+        // defaults, so a note written before any calibration serializes exactly as it always did.
+        if (s.config.pressureLow != DEFAULT_CONFIG.pressureLow) j.name("pressure_low").value(s.config.pressureLow)
+        if (s.config.pressureHigh != DEFAULT_CONFIG.pressureHigh) j.name("pressure_high").value(s.config.pressureHigh)
+        if (s.config.pressureCurve != DEFAULT_CONFIG.pressureCurve) j.name("pressure_curve").value(s.config.pressureCurve)
         j.endObject()
         // Samples are ~97% of a dense manifest's bytes, so they go out through [JsonWrite.samplePoint], which rounds them: 0.01
         // content px (2dp) and 0.001 pressure (3dp) are far below anything visible, and a
@@ -1237,6 +1246,9 @@ class DocumentCodec(
         var highlighterAlpha: Double? = null
         var highlighterInverse: Boolean? = null
         var opacity: Double? = null
+        var pressureLow: Double? = null
+        var pressureHigh: Double? = null
+        var pressureCurve: Double? = null
     }
 
     private fun parseItem(p: JsonPull, items: MutableList<CanvasItem>, pending: MutableList<Pending>, glue: GlueRead) {
@@ -1385,6 +1397,11 @@ class DocumentCodec(
             highlighterInverse = c?.highlighterInverse ?: def.highlighterInverse,
             opacityEnabled = c?.opacity != null,
             opacity = (c?.opacity ?: def.opacity).coerceIn(ToolConfig.OPACITY_MIN, 1.0),
+            // Absent on every stroke written before the band existed -> the identity band and the
+            // engine's own curve, which is exactly how those strokes were built.
+            pressureLow = c?.pressureLow ?: def.pressureLow,
+            pressureHigh = c?.pressureHigh ?: def.pressureHigh,
+            pressureCurve = c?.pressureCurve ?: def.pressureCurve,
         )
         val stroke = Stroke(tool, config, emptyList(), s.speedScale, s.straight, s.smoothScale)
         s.samples?.let { stroke.setSamples(it.xs, it.ys, it.ps, it.ts, it.n, it.ws) }
@@ -1589,6 +1606,9 @@ class DocumentCodec(
                 "highlighter_alpha" -> c.highlighterAlpha = doubleOrNull(p)
                 "highlighter_inverse" -> c.highlighterInverse = boolOrNull(p)
                 "opacity" -> c.opacity = doubleOrNull(p)
+                "pressure_low" -> c.pressureLow = doubleOrNull(p)
+                "pressure_high" -> c.pressureHigh = doubleOrNull(p)
+                "pressure_curve" -> c.pressureCurve = doubleOrNull(p)
                 else -> p.skipValue()
             }
         }

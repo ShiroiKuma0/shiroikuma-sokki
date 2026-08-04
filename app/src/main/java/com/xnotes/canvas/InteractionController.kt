@@ -5470,7 +5470,10 @@ class InteractionController(
         /** How thick a shape snapped from [stroke] is: the width it drew, on the width slider's steps. */
         fun snappedShapeWidth(stroke: Stroke): Double {
             val c = stroke.config
-            val w = StrokeEngine.meanWidth(stroke.samples, c.baseWidth, c.pressureEnabled, c.pressureMinFactor)
+            val w = StrokeEngine.meanWidth(
+                stroke.samples, c.baseWidth, c.pressureEnabled, c.pressureMinFactor,
+                c.pressureLow, c.pressureHigh, c.pressureCurve,
+            )
             val step = ToolConversions.WIDTH_STEP
             return (round(w / step) * step).coerceAtLeast(step)
         }

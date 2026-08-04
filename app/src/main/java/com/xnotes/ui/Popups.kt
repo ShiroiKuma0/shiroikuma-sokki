@@ -126,6 +126,10 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
     var steady by remember { mutableStateOf(base.stabilize) }
     var steadyStrength by remember { mutableStateOf(ToolConversions.trailToStrength(base.stabilizeTrail).toFloat()) }
     var crossover by remember { mutableStateOf(ToolConversions.dpPerSToCrossover(base.stabilizeCrossover).toFloat()) }
+    // The pressure band, in percent of the stylus's reported range, and the response steepness.
+    var light by remember { mutableStateOf(ToolConversions.pressureToPercent(base.pressureLow).toFloat()) }
+    var hard by remember { mutableStateOf(ToolConversions.pressureToPercent(base.pressureHigh).toFloat()) }
+    var curve by remember { mutableStateOf(base.pressureCurve.toFloat()) }
 
     fun current(): ToolConfig {
         val m = ToolConversions.sensitivityToMinFactor(sensitivity.toDouble())
@@ -163,6 +167,123 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
     }
 
     fun emit() = editor.updateToolConfig(tool, current())
+        editor.updateToolConfig(
+            tool,
+            base.copy(
+                baseWidth = width.toDouble(),
+                pressureEnabled = pressure,
+                pressureMinFactor = m,
+                directionStrength = ds,
+                speedStrength = sp,
+                taperMinFactor = tmf,
+                neon = glow,
+                neonStrength = ToolConversions.intensityToNeonStrength(glowIntensity.toDouble()),
+                dashLength = dashLen.toDouble(),
+                dashGap = gapLen.toDouble(),
+                straightLine = straight,
+                scale = scale,
+                highlighterAlpha = ha,
+                highlighterInverse = inverse,
+                colorOverride = colorOverride,
+                pressureLow = ToolConversions.percentToPressure(light.toDouble()),
+                pressureHigh = ToolConversions.percentToPressure(hard.toDouble()),
+                pressureCurve = curve.toDouble(),
+            ),
+        )
+    }
+
+    /** The two band sliders share one range and may not cross: each shoves the other along rather
+     *  than stopping dead at it, so dragging LIGHT up past HARD keeps working instead of jamming. */
+    fun setLight(v: Float) {
+        light = v
+        hard = maxOf(hard, v + ToolConversions.MIN_BAND_PERCENT.toFloat())
+        emit()
+    }
+
+    fun setHard(v: Float) {
+        hard = v
+        light = minOf(light, v - ToolConversions.MIN_BAND_PERCENT.toFloat())
+        emit()
+    }
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(250.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(tool.labelRes))
+            // COLOUR override: "Default" follows the toolbar's active ink colour; pick a hue to pin
+            // this tool to it regardless of the toolbar selection.
+            StyleCaption(stringResource(R.string.caption_colour))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.default_choice), colorOverride == null) { colorOverride = null; emit() }
+                ColorPickerDot(
+                    colorOverride,
+                    custom = colorOverride != null,
+                    onPick = { colorOverride = it; emit() },
+                    dismissOnPick = false,
+                ) { d, p ->
+                    ColorPickerPopup(
+                        initial = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
+                        recents = editor.hostRecentColors,
+                        onDismiss = d,
+                        onPick = p,
+                    )
+                }
+            }
+            Spacer(Modifier.size(12.dp))
+            val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
+            if (hasPressure) {
+                ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
+                SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure) { sensitivity = it; emit() }
+                // The input band: which slice of the pen's reported range this tool spreads its
+                // whole thin-to-thick swing over. Calibrate it on the 白い熊 速記 UI page, which can
+                // measure the pen and set all four pressure tools at once; these are the per-tool
+                // overrides for when one pen wants a different bite than the rest.
+                SliderRow(stringResource(R.string.caption_light), light, 0f..95f, enabled = pressure) { setLight(it) }
+                SliderRow(stringResource(R.string.caption_hard), hard, 5f..100f, enabled = pressure) { setHard(it) }
+                // Steepness of the S between them: 0 is a linear ramp, high snaps between hairline
+                // and full width over a small change of press.
+                SliderRow(
+                    stringResource(R.string.caption_curve), curve,
+                    ToolConversions.CURVE_RANGE.start.toFloat()..ToolConversions.CURVE_RANGE.endInclusive.toFloat(),
+                    enabled = pressure,
+                ) { curve = it; emit() }
+            }
+            if (tool == Tool.CALLIGRAPHY) {
+                SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f) { multiplier = it; emit() }
+            }
+            if (tool == Tool.SPEED) {
+                SliderRow(stringResource(R.string.caption_speed), speed, 0f..100f) { speed = it; emit() }
+            }
+            if (tool == Tool.TAPER) {
+                SliderRow(stringResource(R.string.caption_tip_width), taperTip, 0f..100f) { taperTip = it; emit() }
+            }
+            val range = ToolConversions.widthRange(tool)
+            SliderRow(stringResource(R.string.caption_width), width, range.start.toFloat()..range.endInclusive.toFloat()) { width = it; emit() }
+            // SCALE off: ink keeps a constant on-screen thickness whatever zoom you draw at.
+            ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
+            if (tool == Tool.DASHED) {
+                SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f) { dashLen = it; emit() }
+                SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f) { gapLen = it; emit() }
+            }
+            // The highlighter's strength (translucency) and an optional straight-segment lock
+            // (for ruling/underlining).
+            if (tool == Tool.HIGHLIGHTER) {
+                SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..90f) { intensity = it; emit() }
+                ToggleRow(stringResource(R.string.caption_straight_line), straight) { straight = it; emit() }
+                // INVERSE swaps the multiply blend for a screen one, so the marker lightens the
+                // page instead of darkening it. A multiply has nothing to darken on a dark page.
+                ToggleRow(stringResource(R.string.caption_inverse), inverse) { inverse = it; emit() }
+            }
+            // Glow is offered on every stroke tool except the highlighter (translucent) and the
+            // dashed pen (it draws a line, not a fillable ribbon, so a halo has nothing to hug).
+            if (tool.isStroke && tool != Tool.HIGHLIGHTER && tool != Tool.DASHED) {
+                ToggleRow(stringResource(R.string.caption_neon), glow) { glow = it; emit() }
+                if (glow) {
+                    SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f) { glowIntensity = it; emit() }
+                }
+            }
+        }
+    }
+}
 
     val active = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val ink = colorOverride ?: active ?: LocalPalette.current.text
