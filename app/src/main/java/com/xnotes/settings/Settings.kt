@@ -461,6 +461,9 @@ data class Settings(
             .put("markup_intensity", c.markupIntensity)
             .put("tape_mode", c.tapeMode.id)
             .put("tape_pattern", c.tapePattern.id)
+            .put("pressure_low", c.pressureLow)
+            .put("pressure_high", c.pressureHigh)
+            .put("pressure_curve", c.pressureCurve)
             .put("rgba", rgbaArr(c.rgba))
             .apply { c.colorOverride?.let { put("color_override", rgbaArr(it)) } }
 
@@ -500,6 +503,11 @@ data class Settings(
                     .coerceIn(ToolConfig.MARKUP_INTENSITY_MIN, 1.0),
                 tapeMode = if (o.has("tape_mode")) TapeMode.fromId(o.optString("tape_mode")) else d.tapeMode,
                 tapePattern = if (o.has("tape_pattern")) TapePattern.fromId(o.optString("tape_pattern")) else d.tapePattern,
+                // Absent on any config saved before the band existed -> the identity band and the
+                // engine's own curve, so an upgrade changes nothing until it is calibrated.
+                pressureLow = o.optDouble("pressure_low", d.pressureLow),
+                pressureHigh = o.optDouble("pressure_high", d.pressureHigh),
+                pressureCurve = o.optDouble("pressure_curve", d.pressureCurve),
                 colorOverride = o.optJSONArray("color_override")
                     ?.let { a -> Rgba.fromList((0 until a.length()).map { i -> a.optInt(i, 0) }) }
                     ?: d.colorOverride,
