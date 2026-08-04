@@ -299,6 +299,9 @@ class Stroke(
             speedTop = config.speedTop,
             speedSmoothing = config.speedSmoothing,
             rawF = rf,
+            pressureLow = config.pressureLow,
+            pressureHigh = config.pressureHigh,
+            pressureCurve = config.pressureCurve,
         ).also { cachedGeometry = it }
     }
 

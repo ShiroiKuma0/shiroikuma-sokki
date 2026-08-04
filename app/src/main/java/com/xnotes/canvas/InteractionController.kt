@@ -5472,7 +5472,12 @@ class InteractionController(
         /** How thick a shape snapped from [stroke] is: the width it drew, on the width sliders' stops. */
         fun snappedShapeWidth(stroke: Stroke): Double {
             val c = stroke.config
-            return ToolConversions.snapWidth(StrokeEngine.meanWidth(stroke.samples, c.baseWidth, c.pressureEnabled, c.pressureMinFactor))
+            return ToolConversions.snapWidth(
+                StrokeEngine.meanWidth(
+                    stroke.samples, c.baseWidth, c.pressureEnabled, c.pressureMinFactor,
+                    c.pressureLow, c.pressureHigh, c.pressureCurve,
+                ),
+            )
         }
 
         /** A line/arrow drawn with the shape tool snaps flat when within this angle (deg) of an axis.
