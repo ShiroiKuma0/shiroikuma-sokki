@@ -1100,7 +1100,7 @@ private fun EditorScreen(
     val contentInsets = if (fullscreen) WindowInsets(0, 0, 0, 0) else WindowInsets.systemBars
     Scaffold(
         modifier = Modifier.onFocusChanged { editor.focusHeld = it.hasFocus },
-        snackbarHost = { SnackbarHost(snackbar, Modifier.windowInsetsPadding(WindowInsets.ime.exclude(contentInsets))) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.windowInsetsPadding(WindowInsets.ime.exclude(contentInsets))) { com.xnotes.ui.SokkiSnackbar(it) } },
         contentWindowInsets = contentInsets,
     ) { inner ->
         // Preferences reach these from Home and from the tray's sheet over a note.
