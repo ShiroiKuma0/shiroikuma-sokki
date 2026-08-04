@@ -2012,7 +2012,7 @@ class DocumentCodec(
         /** Pages in notes from writers before this versionCode borrowed template settings; they are copied in at load. */
         private const val OWN_TEMPLATE_SETTINGS_SINCE = 67
 
-        private const val NOT_XNOTE = "Not an xnotes document"
+        private const val NOT_XNOTE = "Not a 白い熊 速記 document"
 
         /** How closely a curved connector's stand-in polyline follows it, in content px. */
         private const val STAND_IN_FLATTEN = 0.25
