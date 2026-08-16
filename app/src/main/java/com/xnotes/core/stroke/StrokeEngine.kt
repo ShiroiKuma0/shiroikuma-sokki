@@ -752,6 +752,7 @@ object StrokeEngine {
             rawX, rawY, rawP, rawT, baseWidth, pressureEnabled, m, ds, speedStrength,
             taperEnabled, taperMinFactor, speedScale, smooth, holdEnds, finished, smoothScale,
             speedTop, speedSmoothing, rawF,
+            pressureLow, pressureHigh, pressureCurve,
         )
     }
 
@@ -781,6 +782,9 @@ object StrokeEngine {
         speedTop: Double = SPEED_HI,
         speedSmoothing: Double = DEFAULT_SPEED_SMOOTHING,
         rawF: DoubleArray? = null,
+        pressureLow: Double = PRESSURE_LOW,
+        pressureHigh: Double = PRESSURE_HIGH,
+        pressureCurve: Double = PRESSURE_CURVE_K,
     ): StrokeGeometry {
         val n = rawX.size
         if (n == 0) return StrokeGeometry.EMPTY

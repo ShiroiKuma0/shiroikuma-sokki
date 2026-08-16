@@ -50,6 +50,9 @@ class WetRibbonTest {
             smoothScale = smoothScale,
             speedTop = config.speedTop,
             speedSmoothing = config.speedSmoothing,
+            pressureLow = config.pressureLow,
+            pressureHigh = config.pressureHigh,
+            pressureCurve = config.pressureCurve,
         )
 
     private fun build(
@@ -74,6 +77,9 @@ class WetRibbonTest {
         smoothScale = smoothScale,
         speedTop = config.speedTop,
         speedSmoothing = config.speedSmoothing,
+        pressureLow = config.pressureLow,
+        pressureHigh = config.pressureHigh,
+        pressureCurve = config.pressureCurve,
     )
 
     /** Grow a ribbon over [samples], checking it against the batch build at every single length. */
@@ -121,6 +127,20 @@ class WetRibbonTest {
 
     @Test fun dashedMatchesTheBatchEngine() {
         assertMatchesAtEveryLength(Tool.DASHED, path(140))
+    }
+
+    @Test fun matchesWithACalibratedPressureBand() {
+        // A pen calibrated to the slice its hand really spans: the band and the curve are style,
+        // carried into the stroke at pen-down, so the live ribbon has to remap pressure exactly as
+        // the rebuild does. Left unthreaded, the ink drawn under the pen is one width and the ink
+        // left behind at pen-up another — which is what a plain merge of the upstream wet ribbon
+        // produces (0.8.11 sync).
+        val band = { c: ToolConfig -> c.copy(pressureLow = 0.05, pressureHigh = 0.45, pressureCurve = 12.0) }
+        assertMatchesAtEveryLength(Tool.PEN, path(140), config = band(configFor(Tool.PEN)))
+        assertMatchesAtEveryLength(
+            Tool.CALLIGRAPHY, path(140), config = band(configFor(Tool.CALLIGRAPHY)),
+        )
+        assertMatchesAtEveryLength(Tool.SPEED, path(140), config = band(configFor(Tool.SPEED)))
     }
 
     @Test fun matchesWhenDrawnZoomedIn() {

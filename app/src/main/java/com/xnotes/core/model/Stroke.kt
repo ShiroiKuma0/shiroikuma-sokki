@@ -457,6 +457,9 @@ class Stroke(
             smoothScale = smoothScale,
             speedTop = config.speedTop,
             speedSmoothing = config.speedSmoothing,
+            pressureLow = config.pressureLow,
+            pressureHigh = config.pressureHigh,
+            pressureCurve = config.pressureCurve,
         )
         // Everything before the sample being added; the caller appends that one itself.
         val s = pts
