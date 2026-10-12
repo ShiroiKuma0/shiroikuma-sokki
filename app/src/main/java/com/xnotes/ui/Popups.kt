@@ -129,9 +129,16 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
     var light by remember { mutableStateOf(ToolConversions.pressureToPercent(base.pressureLow).toFloat()) }
     var hard by remember { mutableStateOf(ToolConversions.pressureToPercent(base.pressureHigh).toFloat()) }
     var curve by remember { mutableStateOf(base.pressureCurve.toFloat()) }
+    // 筆 brush: thinnest as a percent of full width (the brush goes far finer than the
+    // sensitivity mapping's 10:1 floor), and its own response, landing and release.
+    var thinnest by remember { mutableStateOf((base.pressureMinFactor * 100).toFloat()) }
+    var gamma by remember { mutableStateOf((base.brushGamma * 10).toFloat()) } // shown ×10: the row prints whole numbers
+    var entry by remember { mutableStateOf((base.brushEntry * 100).toFloat()) }
+    var harai by remember { mutableStateOf((base.brushHarai * 100).toFloat()) }
+    var dryness by remember { mutableStateOf((base.brushDry * 100).toFloat()) }
 
     fun current(): ToolConfig {
-        val m = ToolConversions.sensitivityToMinFactor(sensitivity.toDouble())
+        val m = if (tool == Tool.BRUSH) thinnest.toDouble() / 100.0 else ToolConversions.sensitivityToMinFactor(sensitivity.toDouble())
         val ds = if (tool == Tool.CALLIGRAPHY) ToolConversions.multiplierToDirectionStrength(multiplier.toDouble()) else 0.0
         val sp = if (tool == Tool.SPEED) ToolConversions.speedToStrength(speed.toDouble()) else 0.0
         val blur = if (tool == Tool.SPEED) ToolConversions.smoothingToBlur(smoothing.toDouble()) else base.speedSmoothing
@@ -165,6 +172,10 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
             pressureLow = ToolConversions.percentToPressure(light.toDouble()),
             pressureHigh = ToolConversions.percentToPressure(hard.toDouble()),
             pressureCurve = curve.toDouble(),
+            brushGamma = if (tool == Tool.BRUSH) gamma.toDouble() / 10.0 else base.brushGamma,
+            brushEntry = if (tool == Tool.BRUSH) entry.toDouble() / 100.0 else base.brushEntry,
+            brushHarai = if (tool == Tool.BRUSH) harai.toDouble() / 100.0 else base.brushHarai,
+            brushDry = if (tool == Tool.BRUSH) dryness.toDouble() / 100.0 else base.brushDry,
         )
     }
 
@@ -186,7 +197,7 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
 
     val active = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val ink = colorOverride ?: active ?: LocalPalette.current.text
-    val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
+    val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.BRUSH || tool == Tool.SPEED || tool == Tool.TAPER
     // Glow is offered on every stroke tool except the highlighter (translucent) and the
     // dashed pen (it draws a line, not a fillable ribbon, so a halo has nothing to hug).
     val hasGlow = tool.isStroke && tool != Tool.HIGHLIGHTER && tool != Tool.DASHED
@@ -225,16 +236,25 @@ fun ToolConfigPopup(editor: ToolPopupHost, tool: Tool, onDismiss: () -> Unit) {
         MenuCard(buildList<MenuGroup> {
             if (hasPressure) add {
                 MenuSwitch(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
-                if (pressure) MenuSlider(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, child = true) { sensitivity = it; emit() }
+                if (pressure && tool == Tool.BRUSH) MenuSlider(stringResource(R.string.caption_thinnest), thinnest, 1f..100f, child = true) { thinnest = it; emit() }
+                if (pressure && tool != Tool.BRUSH) MenuSlider(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, child = true) { sensitivity = it; emit() }
                 // The input band and the steepness of the S between its ends: per-tool overrides of
                 // what the 白い熊 速記 UI page measures and sets for all four pressure tools at once.
                 if (pressure) MenuSlider(stringResource(R.string.caption_light), light, 0f..95f, child = true) { setLight(it) }
                 if (pressure) MenuSlider(stringResource(R.string.caption_hard), hard, 5f..100f, child = true) { setHard(it) }
-                if (pressure) MenuSlider(
+                // The brush has its own response: a power curve, where higher keeps a light touch
+                // thin and brings the belly in late.
+                if (pressure && tool == Tool.BRUSH) MenuSlider(stringResource(R.string.caption_response), gamma, 2f..35f, child = true) { gamma = it; emit() }
+                if (pressure && tool != Tool.BRUSH) MenuSlider(
                     stringResource(R.string.caption_curve), curve,
                     ToolConversions.CURVE_RANGE.start.toFloat()..ToolConversions.CURVE_RANGE.endInclusive.toFloat(),
                     child = true,
                 ) { curve = it; emit() }
+                // 起筆, the press-in at the landing; 払い, the sweep out when the brush leaves moving;
+                // かすれ, how readily the ink breaks into dry streaks.
+                if (tool == Tool.BRUSH && pressure) MenuSlider(stringResource(R.string.caption_entry_press), entry, 0f..100f, child = true) { entry = it; emit() }
+                if (tool == Tool.BRUSH) MenuSlider(stringResource(R.string.caption_release_sweep), harai, 0f..100f) { harai = it; emit() }
+                if (tool == Tool.BRUSH) MenuSlider(stringResource(R.string.caption_dryness), dryness, 0f..100f) { dryness = it; emit() }
             }
             if (tool == Tool.CALLIGRAPHY) add { MenuSlider(stringResource(R.string.caption_multiplier), multiplier, 1f..5f) { multiplier = it; emit() } }
             if (tool == Tool.SPEED) {
