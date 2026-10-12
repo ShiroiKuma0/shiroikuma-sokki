@@ -1408,8 +1408,8 @@ class InteractionController(
         liveStroke = stroke
         strokePageIndex = pageIndex
         mode = PointerMode.DRAW
-        // Hold-to-shape: ink pens and the highlighter, never on the ruler or under the wand (its ink is ephemeral).
-        dwellEligible = detectShapes && drawTool.isStroke && !straight &&
+        // Hold-to-shape: ink pens and the highlighter, never the 筆 brush, on the ruler or under the wand (its ink is ephemeral).
+        dwellEligible = detectShapes && drawTool.isStroke && drawTool != Tool.BRUSH && !straight &&
             !snapEngaged && !wandMode
         if (dwellEligible) {
             dwellAnchor = downViewport
@@ -1491,7 +1491,10 @@ class InteractionController(
         // floor when zoomed out. A fixed content-px gate discarded ever-finer detail the more you
         // zoomed in, so strokes drawn while zoomed faceted into ~zoom-px chords.
         val gate = (MIN_SAMPLE_DIST / state.zoom).coerceAtMost(MIN_SAMPLE_DIST)
-        if (force || last == null || Pt(last.x, last.y).manhattanTo(local) >= gate) {
+        val t = (timeMs - strokeStartTimeMs).toDouble()
+        if (force || last == null || Pt(last.x, last.y).manhattanTo(local) >= gate ||
+            (stroke.tool == Tool.BRUSH && brushPressSample(last, pressure, t))
+        ) {
             stroke.addSample(Sample(local.x, local.y, pressure.coerceIn(0.0, 1.0), t))
         }
         if (steady != null && !force) showTip(nib, pressure, steady.tipTime)
@@ -1663,7 +1666,8 @@ class InteractionController(
      *  variation survives the reduction. */
     private fun simplifyForCommit(stroke: Stroke) {
         stroke.freezeSpeedWidths()
-        if (StrokeSimplify.enabled && !stroke.straight) {
+        // The 筆 brush is built in time, so dropping a sample would move its ink; it keeps them all.
+        if (StrokeSimplify.enabled && !stroke.straight && stroke.tool != Tool.BRUSH) {
             val eps = (SIMPLIFY_EPS / state.zoom).coerceAtMost(SIMPLIFY_EPS)
             val slim = StrokeSimplify.simplify(
                 stroke.samples, stroke.geometry().halfWidths, eps,
@@ -5354,6 +5358,17 @@ class InteractionController(
 
         /** Content px a duplicate lands from its original, so the copy is visibly a copy. */
         const val DUPLICATE_NUDGE = 24.0
+        /** 筆 brush: a pen held still still counts once its press has moved this much… */
+        const val BRUSH_PRESS_STEP = 0.02
+
+        /** …and at most this often (ms), so a resting brush doesn't flood the stroke with samples. */
+        const val BRUSH_PRESS_MS = 12.0
+
+        /** Whether a stationary brush sample at [pressure] and elapsed [t] is worth keeping: the
+         *  distance gate drops it, but a press in place (止め, the landing) is exactly what swells
+         *  the brush, so a real change of pressure is recorded even where the pen did not move. */
+        fun brushPressSample(last: Sample, pressure: Double, t: Double): Boolean =
+            t - last.t >= BRUSH_PRESS_MS && kotlin.math.abs(pressure.coerceIn(0.0, 1.0) - last.pressure) >= BRUSH_PRESS_STEP
 
         /** Pen-up reduction tolerance, viewport px at the draw zoom (see [simplifyForCommit]). */
         const val SIMPLIFY_EPS = 0.2
