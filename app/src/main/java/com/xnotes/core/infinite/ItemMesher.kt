@@ -172,7 +172,14 @@ object ItemMesher {
     private fun meshStroke(stroke: Stroke, tolerance: Double): MeshedItem? {
         if (stroke.isEmpty) return null
         if (stroke.tool == Tool.DASHED) return meshDashed(stroke, tolerance)
-        val mesh = MeshClip.clip(StrokeTessellator.tessellate(stroke.geometry(), tolerance), stroke.cuts)
+        val strips = if (stroke.tool == Tool.BRUSH && !stroke.config.neon) stroke.hairStrips() else emptyList()
+        val mesh = if (strips.isNotEmpty()) {
+            // The brush paints as translucent hairs, their opacity in the vertex colours: the
+            // batched pass blends, so the hairs build up over each other as they do on paper.
+            StrokeTessellator.hairMesh(strips, stroke.renderColor)
+        } else {
+            MeshClip.clip(StrokeTessellator.tessellate(stroke.geometry(), tolerance), stroke.cuts)
+        }
         if (mesh.isEmpty) return null
         if (stroke.config.neon && stroke.tool != Tool.HIGHLIGHTER) {
             return neonStroke(stroke, mesh, tolerance)

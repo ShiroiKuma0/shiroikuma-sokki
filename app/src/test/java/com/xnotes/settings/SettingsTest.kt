@@ -298,7 +298,7 @@ class SettingsTest {
         assertEquals("system", Settings.fromJson(o).prefs.uiAppearance)
     }
 
-    @Test fun toolbarColorsPaddedToFifteen() {
+    @Test fun toolbarColorsPaddedToSixteen() {
         val o = JSONObject().put(
             "toolbar_colors",
             org.json.JSONArray().put(org.json.JSONArray().put(0).put(0).put(0).put(255)),
@@ -343,14 +343,21 @@ class SettingsTest {
         assertEquals(InkPalette.dark.size, InkPalette.light.size)
     }
 
+    @Test fun brushConfigRoundTrips() {
+        val brush = com.xnotes.core.tools.ToolDefaults.configFor(Tool.BRUSH)
+            .copy(baseWidth = 150.0, brushGamma = 2.4, brushEntry = 0.2, brushHarai = 0.9)
+        val s = Settings().let { it.copy(tools = it.tools + (Tool.BRUSH to brush)) }
+        assertEquals(brush, Settings.fromJson(s.toJson()).tools[Tool.BRUSH])
+    }
+
     @Test fun toolbarColorCountDefaultsToFive() {
         assertEquals(5, Settings.fromJson(JSONObject()).toolbarColorCount)
     }
 
     @Test fun toolbarColorCountRoundTripsAndClamps() {
-        assertEquals(15, Settings.fromJson(Settings(toolbarColorCount = 15).toJson()).toolbarColorCount)
+        assertEquals(16, Settings.fromJson(Settings(toolbarColorCount = 16).toJson()).toolbarColorCount)
         assertEquals(1, Settings.fromJson(Settings(toolbarColorCount = 0).toJson()).toolbarColorCount)
-        assertEquals(15, Settings.fromJson(Settings(toolbarColorCount = 99).toJson()).toolbarColorCount)
+        assertEquals(16, Settings.fromJson(Settings(toolbarColorCount = 99).toJson()).toolbarColorCount)
     }
 
     @Test fun rememberColorDedupesAndCaps() {
