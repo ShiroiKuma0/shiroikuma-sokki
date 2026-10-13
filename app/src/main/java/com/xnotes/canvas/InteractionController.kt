@@ -1412,8 +1412,8 @@ class InteractionController(
         liveStroke = stroke
         strokePageIndex = pageIndex
         mode = PointerMode.DRAW
-        // Hold-to-shape: ink pens and the highlighter, never the 筆 brush, on the ruler or under the wand (its ink is ephemeral).
-        dwellEligible = detectShapes && drawTool.isStroke && drawTool != Tool.BRUSH && !straight &&
+        // Hold-to-shape: ink pens and the highlighter, never the 筆 brush or the 速記 pen, on the ruler or under the wand (its ink is ephemeral).
+        dwellEligible = detectShapes && drawTool.isStroke && drawTool != Tool.BRUSH && drawTool != Tool.STENO && !straight &&
             !snapEngaged && !wandMode
         if (dwellEligible) {
             dwellAnchor = downViewport
@@ -1675,7 +1675,7 @@ class InteractionController(
     private fun simplifyForCommit(stroke: Stroke) {
         stroke.freezeSpeedWidths()
         // The 筆 brush is built in time, so dropping a sample would move its ink; it keeps them all.
-        if (StrokeSimplify.enabled && !stroke.straight && stroke.tool != Tool.BRUSH) {
+        if (StrokeSimplify.enabled && !stroke.straight && stroke.tool != Tool.BRUSH && stroke.tool != Tool.STENO) {
             val eps = (SIMPLIFY_EPS / state.zoom).coerceAtMost(SIMPLIFY_EPS)
             val slim = StrokeSimplify.simplify(
                 stroke.samples, stroke.geometry().halfWidths, eps,

@@ -827,8 +827,8 @@ class InfiniteInteraction(
         steadier?.start(p.x, p.y, 0.0)
         liveStroke = stroke
         mode = CanvasPointerMode.DRAW
-        // Pens and the highlighter arm the snap; the 筆 brush or a straight-line drag never becomes a shape.
-        dwellEligible = detectShapes() && drawTool.isStroke && drawTool != Tool.BRUSH &&
+        // Pens and the highlighter arm the snap; the 筆 brush, the 速記 pen or a straight-line drag never becomes a shape.
+        dwellEligible = detectShapes() && drawTool.isStroke && drawTool != Tool.BRUSH && drawTool != Tool.STENO &&
             !straight && !wandEnabled
         if (dwellEligible) armDwell(Pt(vx, vy))
         onWetStroke(stroke)
@@ -1913,7 +1913,7 @@ class InfiniteInteraction(
     /** Shed the samples the ribbon does not need, at the tolerance the draw zoom justifies. */
     private fun simplifyForCommit(stroke: Stroke) {
         stroke.freezeSpeedWidths()
-        if (StrokeSimplify.enabled && !stroke.straight && stroke.tool != Tool.BRUSH) {
+        if (StrokeSimplify.enabled && !stroke.straight && stroke.tool != Tool.BRUSH && stroke.tool != Tool.STENO) {
             val eps = (InteractionController.SIMPLIFY_EPS / viewport.zoom)
                 .coerceAtMost(InteractionController.SIMPLIFY_EPS)
             val slim = StrokeSimplify.simplify(
