@@ -23,12 +23,16 @@ internal class RawSamples {
 
     /** The speed pen's kept width factors, allocated once a sample carries one. */
     var ws: DoubleArray? = null
+    /** The pen's tilt and lean, allocated together only once a sample carries a tilt. */
+    var gs: DoubleArray? = null
+        private set
+    var ls: DoubleArray? = null
         private set
 
     var n = 0
         private set
 
-    fun add(x: Double, y: Double, pressure: Double, time: Double, width: Double = 0.0) {
+    fun add(x: Double, y: Double, pressure: Double, time: Double, width: Double = 0.0, tilt: Double = 0.0, lean: Double = 0.0) {
         if (n == xs.size) {
             val c = n * 2
             xs = xs.copyOf(c)
@@ -36,6 +40,8 @@ internal class RawSamples {
             ps = ps.copyOf(c)
             ts = ts?.copyOf(c)
             ws = ws?.copyOf(c)
+            gs = gs?.copyOf(c)
+            ls = ls?.copyOf(c)
         }
         xs[n] = x
         ys[n] = y
@@ -44,6 +50,9 @@ internal class RawSamples {
         ts?.set(n, time)
         if (width > 0.0 && ws == null) ws = DoubleArray(xs.size) // earlier samples had none, so none are kept
         ws?.set(n, width)
+        if (tilt != 0.0 && gs == null) { gs = DoubleArray(xs.size); ls = DoubleArray(xs.size) }
+        gs?.set(n, tilt)
+        ls?.set(n, lean)
         n++
     }
 
