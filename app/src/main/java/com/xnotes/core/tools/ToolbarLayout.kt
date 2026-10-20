@@ -21,6 +21,16 @@ enum class ToolbarItem(val id: String) {
 
     /** The 速記 shorthand pen (fork addition). */
     STENO("steno"),
+
+    /** 速記 correction on/off and its settings (fork addition; stenography notes only). */
+    STENO_FIX("steno_fix"),
+
+    /** 速記 original view: taps flip corrected writing to as written (fork addition). */
+    STENO_VIEW("steno_view"),
+    STENO_MARKS("steno_marks"),
+
+    /** 速記 review: step through the writing correction left alone, and fix it (fork addition). */
+    STENO_REVIEW("steno_review"),
     SPEED("speed"),
     TAPER("taper"),
     HIGHLIGHTER("highlighter"),
@@ -154,6 +164,10 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.MARKUP to ToolbarItem.TEXT_BOX,
             ToolbarItem.BRUSH to ToolbarItem.CALLIGRAPHY,
             ToolbarItem.STENO to ToolbarItem.BRUSH,
+            ToolbarItem.STENO_FIX to ToolbarItem.STENO,
+            ToolbarItem.STENO_VIEW to ToolbarItem.STENO_FIX,
+            ToolbarItem.STENO_REVIEW to ToolbarItem.STENO_VIEW,
+            ToolbarItem.STENO_MARKS to ToolbarItem.STENO_VIEW,
         )
 
         /** Later-added items that join a stored bar as a section of their own at its end. */
@@ -181,7 +195,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             listOf(ToolbarItem.HOME),
             listOf(ToolbarItem.SIDEBAR),
             listOf(
-                ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY, ToolbarItem.BRUSH, ToolbarItem.STENO, ToolbarItem.SPEED,
+                ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY, ToolbarItem.BRUSH, ToolbarItem.STENO, ToolbarItem.STENO_FIX, ToolbarItem.STENO_VIEW, ToolbarItem.STENO_MARKS, ToolbarItem.STENO_REVIEW, ToolbarItem.SPEED,
                 ToolbarItem.TAPER, ToolbarItem.HIGHLIGHTER, ToolbarItem.ERASER,
             ),
             listOf(ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT),

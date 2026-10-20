@@ -188,7 +188,7 @@ fun PreferencesPane(
     val leading: (@Composable () -> Unit)? = when {
         onClose != null -> { { LeadingButton(XnotesIcons.close, stringResource(R.string.tray_close_preferences), onClose) } }
         compact -> { { LeadingButton(XnotesIcons.prev, stringResource(R.string.back_to_home), onBackToHome) } }
-        !sidebarOpen -> { { LeadingButton(XnotesIcons.menu, stringResource(R.string.show_sidebar), onShowSidebar) } }
+        !sidebarOpen -> { { SidebarMenuButton(onShowSidebar) } }
         else -> null
     }
 

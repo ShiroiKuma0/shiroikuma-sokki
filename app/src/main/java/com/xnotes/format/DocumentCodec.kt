@@ -309,6 +309,7 @@ class DocumentCodec(
         doc.created?.let { j.name("created").value(java.time.Instant.ofEpochMilli(it).toString()) }
         j.name("dpi").value(doc.dpi)
         if (doc.steno) j.name("steno").value(true)
+        if (doc.stenoMarks) j.name("steno_marks").value(true)
         j.name("has_pdf").value(doc.pdfFile != null)
         j.name("bookmarks").beginArray()
         for (b in doc.bookmarks) {
@@ -483,6 +484,7 @@ class DocumentCodec(
         s.sync?.let { writeSync(j, it) }
         if (s.locked) j.name("locked").value(true)
         s.group?.let { j.name("group").value(it) }
+        s.stenoFix?.let { StenoFixJson.write(j, it) }
         j.endObject()
     }
 
@@ -899,6 +901,7 @@ class DocumentCodec(
         val doc = Document(dpi = m.dpi)
         doc.created = m.created
         doc.steno = m.steno
+        doc.stenoMarks = m.stenoMarks
         doc.templates = templates
         doc.templatePackages = packages
         doc.style = m.style
@@ -978,6 +981,7 @@ class DocumentCodec(
         var dpi = PageSize.DEFAULT_DPI
         var hasPdf = false
         var steno = false
+        var stenoMarks = false
         var style = PageStyle()
         var margins = PageMargins()
         var newPageSize: PageSizeChoice? = null
@@ -1081,6 +1085,7 @@ class DocumentCodec(
                 "dpi" -> m.dpi = intOr(p, PageSize.DEFAULT_DPI)
                 "has_pdf" -> m.hasPdf = boolOr(p, false)
                 "steno" -> m.steno = boolOr(p, false)
+                "steno_marks" -> m.stenoMarks = boolOr(p, false)
                 "style" -> m.style = parseStyle(p)
                 "margins" -> m.margins = parseMargins(p)
                 "new_page_size" -> m.newPageSize = parseNewPageSize(p)
@@ -1183,6 +1188,7 @@ class DocumentCodec(
 
     /** Union of every kind's fields, so an item parses in one pass whatever its key order. */
     private class ItemScratch {
+        var stenoFix: com.xnotes.core.steno.StenoFix? = null
         var locked = false
         var group: Int? = null
         var kind: String? = null
@@ -1349,6 +1355,7 @@ class DocumentCodec(
                 "pattern" -> s.pattern = stringOrNull(p)
                 "cuts" -> s.cuts = parseCuts(p)
                 "part" -> s.part = rectOrNull(p)?.let { partWithin(it) }
+                "steno_fix" -> s.stenoFix = StenoFixJson.read(p)
                 else -> p.skipValue()
             }
         }
@@ -1446,6 +1453,8 @@ class DocumentCodec(
         // Speed ink saved before its widths were kept works them out once, as it is drawn now.
         stroke.freezeSpeedWidths()
         stroke.cuts = s.cuts
+        s.samples?.let { stroke.setSamples(it.xs, it.ys, it.ps, it.ts, it.n, it.gs, it.ls) }
+        if (tool == Tool.STENO) stroke.stenoFix = s.stenoFix
         return stroke
     }
 

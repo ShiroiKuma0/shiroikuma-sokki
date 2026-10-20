@@ -157,11 +157,7 @@ internal fun SyncPane(editor: Editor, sidebarOpen: Boolean, onShowSidebar: () ->
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!sidebarOpen) {
-                Tooltip(stringResource(R.string.show_sidebar)) {
-                    IconButton(onClick = onShowSidebar) {
-                        Icon(XnotesIcons.menu, stringResource(R.string.show_sidebar), tint = palette.text.toComposeColor(), modifier = Modifier.size(24.dp))
-                    }
-                }
+                SidebarMenuButton(onShowSidebar)
             }
             Text(stringResource(R.string.sync), color = palette.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 22.sp, maxLines = 1)
             AboutSync()
