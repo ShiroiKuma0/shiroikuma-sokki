@@ -162,6 +162,11 @@ class EditorActivity : ComponentActivity() {
     // Whether the editor has composed; the first frame, and with it the system splash, waits for it.
     private var launched = false
 
+    // The app's own language, when one is chosen (fork; Android 13+ does this itself).
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.xnotes.platform.AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.xnotes.platform.FontCatalog.init(this)
@@ -169,6 +174,8 @@ class EditorActivity : ComponentActivity() {
         com.xnotes.ui.AudioPlayback.init(this)
         com.xnotes.ui.AudioRecording.init(this)
         setTheme(com.xnotes.R.style.Theme_Xnotes) // leave the launch theme behind
+        com.xnotes.platform.GlyphLibrary.init(this)
+        setTheme(com.xnotes.R.style.Theme_Xnotes) // leave the dark launch/splash theme behind
         applyFullscreen(!deviceHasDisplayCutout(this)) // provisional; reconciled once the editor loads prefs
         // The intent that started the task comes back whenever Android rebuilds it, from a saved state
         // or from Recents after the process died or the app was updated; it was handled the first time.
