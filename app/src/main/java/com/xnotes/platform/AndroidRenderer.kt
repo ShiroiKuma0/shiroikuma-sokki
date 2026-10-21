@@ -34,8 +34,6 @@ import kotlin.math.atan2
  */
 class AndroidRenderer(private val canvas: Canvas) : Renderer {
 
-    override var stenoMarks: Boolean = false
-
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

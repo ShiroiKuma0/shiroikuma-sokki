@@ -1577,11 +1577,6 @@ class CanvasState(
         InkFade.paint(items.under, r, f, { it.paintBounds().intersects(held) }) { it.paint(r) }
         if (includeFlow) paintFlow?.invoke(page, r, held)
         InkFade.paint(items.over, r, f, { it.paintBounds().intersects(held) }) { it.paint(r) }
-        val r = surface.inkRenderer()
-        r.scale(res, res)
-        r.translate(-cover.left, -cover.top) // the surface covers the margins, so page space starts inset
-        if (includeFlow) paintFlow?.invoke(page, r, cover)
-        for (item in items) item.paint(r)
         noteGeometryBuilt(page)
         return Band(surface)
     }
@@ -1827,11 +1822,6 @@ class CanvasState(
     private fun noteMeanwhile(page: Page, k: Int, rect: Rect) {
         val key = BandKey(page, k)
         if (key in ink.pending) ink.meanwhile[key] = ink.meanwhile[key]?.union(rect) ?: rect
-        val cover = existing.cover
-        val r = existing.surface.inkRenderer()
-        r.scale(res, res)
-        r.translate(-cover.left, -cover.top)
-        item.paint(r)
     }
 
     /**
@@ -1851,20 +1841,6 @@ class CanvasState(
         now?.let { repaintLayer(it, page, dirtyRect) }
         ink.before[page]?.let { repaintLayer(it, page, dirtyRect) }
         return now != null
-        val entry = caches[page] ?: return false
-        val cover = entry.cover
-        val r = entry.surface.inkRenderer()
-        r.save()
-        r.scale(entry.res, entry.res)
-        r.translate(-cover.left, -cover.top)
-        r.clipRect(dirtyRect)
-        r.clear()
-        if (!flowLifted) paintFlow?.invoke(page, r, dirtyRect)
-        for (item in page.items) {
-            if (!isLiftedItem(item) && !item.isHighlighterInk() && item.paintBounds().intersects(dirtyRect)) item.paint(r)
-        }
-        r.restore()
-        return true
     }
 
     private fun repaintLayer(layer: PageLayer, page: Page, rect: Rect) {
@@ -1967,9 +1943,8 @@ class CanvasState(
         sharpGen++
     }
 
-    /** A renderer for the ink layers, showing the 速記 marks when the note has them on. */
-    private fun com.xnotes.core.pal.RasterSurface.inkRenderer(): com.xnotes.core.pal.Renderer =
-        renderer().also { it.stenoMarks = document.stenoMarks }
+    /** A renderer for the ink layers. */
+    private fun com.xnotes.core.pal.RasterSurface.inkRenderer(): com.xnotes.core.pal.Renderer = renderer()
 
     fun invalidateAllCaches() {
         roomView = null

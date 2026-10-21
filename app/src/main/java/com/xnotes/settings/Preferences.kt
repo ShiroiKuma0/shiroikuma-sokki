@@ -130,12 +130,10 @@ data class Preferences(
     val pdfHeadingBookmarks: Boolean = true,
     /** The View menu's autoscroll speed in tenths of a paper millimetre per second; autoscroll itself always starts off. */
     val autoScrollSpeed: Int = AUTOSCROLL_DEFAULT,
-    /** 速記 correction (fork): whether writing in a stenography note is corrected at pen-up, how
-     *  strongly the hand is steadied and set to the slant (0..1; 0 keeps the hand's own slant), and the slant, in degrees from upright. */
+    /** 速記 correction (fork): whether writing in a stenography note is steadied at pen-up, and how
+     *  strongly (0..1). The writing keeps its own slant, size and shapes. */
     val stenoCorrect: Boolean = true,
     val stenoSteady: Double = 0.6,
-    val stenoSlant: Double = 1.0,
-    val stenoSlantDegrees: Double = 24.0,
 ) {
     /**
      * A new note's page size in document pixels. A named size is laid out under
@@ -230,8 +228,6 @@ data class Preferences(
         .put("autoscroll_speed", autoScrollSpeed)
         .put("steno_correct", stenoCorrect)
         .put("steno_steady", stenoSteady)
-        .put("steno_slant_book", stenoSlant)
-        .put("steno_slant_target", stenoSlantDegrees)
 
     companion object {
         /** The accent a two-tone setting saved without a seed of its own has always loaded as. */
@@ -375,10 +371,6 @@ data class Preferences(
                 autoScrollSpeed = o.optInt("autoscroll_speed", AUTOSCROLL_DEFAULT).coerceIn(AUTOSCROLL_MIN, AUTOSCROLL_MAX),
                 stenoCorrect = o.optBoolean("steno_correct", true),
                 stenoSteady = o.optDouble("steno_steady", 0.6).coerceIn(0.0, 1.0),
-                // New keys: the old "steno_slant" (0.8) and "steno_slant_degrees" (25°) were written
-                // out with the old measure of slant; the book's is 24° by the straight downstrokes.
-                stenoSlant = o.optDouble("steno_slant_book", 1.0).coerceIn(0.0, 1.0),
-                stenoSlantDegrees = o.optDouble("steno_slant_target", 24.0).coerceIn(-10.0, 50.0),
             )
         }
     }
