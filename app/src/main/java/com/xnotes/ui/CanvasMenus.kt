@@ -248,7 +248,7 @@ fun SelectionMenu(
                     properties = PopupProperties(focusable = false),
                 ) {
                     for ((how, label) in ARRANGE_ROWS) {
-                        MenuItem(stringResource(label), onClick = { arrangeOpen = false; host.arrange(how) })
+                        MenuItem(stringResource(label), icon = arrangeIcon(how), onClick = { arrangeOpen = false; host.arrange(how) })
                     }
                 }
             }
@@ -671,13 +671,13 @@ fun FlowEditMenu(editor: Editor) {
                     onDismissRequest = { pasteOpen = false },
                     properties = PopupProperties(focusable = false),
                 ) {
-                    MenuItem(stringResource(R.string.paste), onClick = {
+                    MenuItem(stringResource(R.string.paste), icon = XnotesIcons.paste, onClick = {
                         pasteOpen = false; editor.pastePlainAtCaret(); editor.dismissFlowContextMenu()
                     })
-                    MenuItem(stringResource(R.string.paste_markdown), onClick = {
+                    MenuItem(stringResource(R.string.paste_markdown), icon = XnotesIcons.paste, onClick = {
                         pasteOpen = false; editor.pasteMarkdownAtCaret(); editor.dismissFlowContextMenu()
                     })
-                    MenuItem(stringResource(R.string.paste_code), onClick = {
+                    MenuItem(stringResource(R.string.paste_code), icon = XnotesIcons.paste, onClick = {
                         pasteOpen = false; editor.pasteAsCodeAtCaret(); editor.dismissFlowContextMenu()
                     })
                 }
@@ -739,7 +739,7 @@ fun PdfSelectionMenu(editor: Editor) {
                         properties = PopupProperties(focusable = false),
                     ) {
                         for ((label, app) in actions) {
-                            MenuItem(label, onClick = {
+                            MenuItem(label, icon = XnotesIcons.share, onClick = {
                                 overflowOpen = false
                                 editor.processPdfText(app)
                             })

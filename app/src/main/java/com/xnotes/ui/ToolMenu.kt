@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -373,6 +372,7 @@ internal fun MenuTile(icon: ImageVector, label: String, selected: Boolean, size:
 /** A button on the sheet under the cards, such as the tape's Reveal all. */
 @Composable
 internal fun MenuAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    if (sokkiLook()) { SokkiActionPill(label, icon, modifier, onClick); return } // fork: a pill
     val palette = LocalPalette.current
     Row(
         modifier

@@ -211,7 +211,7 @@ private fun copyVersion(ctx: Context, appName: String, version: String) {
     runCatching {
         val clip = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clip.setPrimaryClip(ClipData.newPlainText("$appName version", "$appName $version"))
-        Toast.makeText(ctx, ctx.getString(R.string.version_copied), Toast.LENGTH_SHORT).show()
+        SokkiToast.show(ctx, ctx.getString(R.string.version_copied))
     }
 }
 

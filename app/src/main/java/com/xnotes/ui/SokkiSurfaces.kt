@@ -55,7 +55,41 @@ fun SokkiSnackbar(data: SnackbarData) {
         snackbarData = data,
         modifier = Modifier
             .padding(12.dp)
-            .border(borderWidth(), LocalPalette.current.border.toComposeColor(), sokkiMenuShape()),
+            .border(
+                borderWidth().coerceAtLeast(1.dp),
+                sokkiRole(com.xnotes.settings.SokkiRole.TOAST_FRAME, LocalPalette.current.border.toComposeColor()),
+                sokkiMenuShape(),
+            ),
         shape = sokkiMenuShape(),
+    )
+}
+
+/**
+ * The fork's own dialogs (the UI page's pickers, the Export / Import results): material's dialog in
+ * the dialog roles of the UI page, outlined like everything else that floats, its buttons pills.
+ */
+@Composable
+internal fun AlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+) {
+    val shape = sokkiMenuShape()
+    val palette = LocalPalette.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismissRequest,
+        // The button in the confirming slot is the dialog's main pill: 3 dp and bold.
+        confirmButton = { androidx.compose.runtime.CompositionLocalProvider(LocalPillMain provides true) { confirmButton() } },
+        modifier = modifier.border(sokkiDialogBorder(), shape),
+        dismissButton = dismissButton,
+        title = title,
+        text = text,
+        shape = shape,
+        containerColor = sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_GROUND, palette.menuBg.toComposeColor()),
+        titleContentColor = sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_TITLE, palette.text.toComposeColor()),
+        textContentColor = sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_TEXT, palette.text.toComposeColor()),
     )
 }
