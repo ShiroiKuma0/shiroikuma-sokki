@@ -417,7 +417,7 @@ class Stroke(
     fun keepSpeedWidths(widths: DoubleArray) {
         val s = pts
         if (widths.size != s.n) return
-        pts = Samples(s.ox, s.oy, s.xa, s.ya, s.pa, s.ta, FloatArray(s.n) { widths[it].toFloat() }, s.n)
+        pts = Samples(s.ox, s.oy, s.xa, s.ya, s.pa, s.ta, FloatArray(s.n) { widths[it].toFloat() }, s.ga, s.la, s.n)
         cachedGeometry = null
     }
 

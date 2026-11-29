@@ -133,6 +133,7 @@ private fun patternLabel(p: PagePattern) = when (p) {
     PagePattern.LINES -> R.string.pattern_lines
     PagePattern.DOTS -> R.string.pattern_dots
     PagePattern.GRID -> R.string.pattern_grid
+    PagePattern.SOKKI -> R.string.pattern_sokki
 }
 
 /** [p] over the whole canvas at a period of [step] px. */
@@ -152,6 +153,17 @@ private fun DrawScope.pattern(p: PagePattern, ink: Color, step: Float) {
                 while (y < h) { drawLine(ink, Offset(0f, y), Offset(w, y), line); y += step }
                 var x = step
                 while (x < w) { drawLine(ink, Offset(x, 0f), Offset(x, h), line); x += step }
+            }
+            // 速記 paper: each band a heavy base line and two hairlines above the next (fork).
+            PagePattern.SOKKI -> {
+                var y = step
+                while (y < h) {
+                    for ((offset, heavy) in PageStyle.SOKKI_LINES) {
+                        val at = y + (offset * step * 3).toFloat()
+                        drawLine(ink, Offset(0f, at), Offset(w, at), if (heavy) line * PageStyle.SOKKI_HEAVY_FACTOR.toFloat() else line)
+                    }
+                    y += step * 3
+                }
             }
             PagePattern.DOTS -> {
                 var y = step

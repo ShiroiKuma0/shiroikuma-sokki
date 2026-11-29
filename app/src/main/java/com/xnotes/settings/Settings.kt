@@ -418,7 +418,9 @@ data class Settings(
             o.optJSONArray("toolbar_colors_light")?.let { return filled(saved, InkPalette.dark) to filled(rgbaList(it), InkPalette.light) }
             // One set from before the split: never touched, it gives way to both new sets; edited, it serves both.
             val legacy = filled(saved, InkPalette.legacyPresets)
-            return if (legacy == InkPalette.legacyPresets) InkPalette.dark to InkPalette.light else legacy to legacy
+            // The fork's own old set was upstream's with the house yellow leading it (fork).
+            val untouched = legacy == InkPalette.legacyPresets || saved == listOf(InkPalette.YELLOW) + InkPalette.legacyPresets
+            return if (untouched) InkPalette.dark to InkPalette.light else legacy to legacy
         }
 
         private fun rgbaList(arr: JSONArray?): List<Rgba> {

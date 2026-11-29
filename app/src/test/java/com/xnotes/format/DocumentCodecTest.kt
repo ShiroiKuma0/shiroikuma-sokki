@@ -283,7 +283,7 @@ class DocumentCodecTest {
         page.items.add(
             Stroke(
                 Tool.BRUSH, cfg,
-                mutableListOf(Sample(10.0, 20.0, 0.5, 0.0, 0.6, -1.2), Sample(30.0, 40.0, 0.9, 16.0, 0.75, 2.5)),
+                mutableListOf(Sample(10.0, 20.0, 0.5, 0.0, tilt = 0.6, lean = -1.2), Sample(30.0, 40.0, 0.9, 16.0, tilt = 0.75, lean = 2.5)),
             ),
         )
         doc.pages.add(page)

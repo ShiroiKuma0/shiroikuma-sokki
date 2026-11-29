@@ -60,6 +60,9 @@ object BrushEngine {
      *  as a fast-moving brush. */
     const val MOTION_WINDOW_MS = 50.0
 
+    /** The shortest span of time a speed is worked out over, in ms: two samples in one frame are not infinitely fast. */
+    private const val MIN_DT = 1.0
+
     /** Displacement (content px at 100% zoom) within the window that is still just a trembling hand. */
     const val JITTER = 2.0
 
@@ -247,7 +250,7 @@ object BrushEngine {
         var j = 0
         for (i in 1 until n) {
             while (j + 1 < i && times[i] - times[j + 1] >= MOTION_WINDOW_MS) j++
-            val span = max(times[i] - times[j], StrokeEngine.MIN_DT)
+            val span = max(times[i] - times[j], MIN_DT)
             val disp = hypot(rawX[i] - rawX[j], rawY[i] - rawY[j])
             rate[i] = max(0.0, disp - jitter) / span
         }
