@@ -1594,7 +1594,6 @@ class InteractionController(
         // floor when zoomed out. A fixed content-px gate discarded ever-finer detail the more you
         // zoomed in, so strokes drawn while zoomed faceted into ~zoom-px chords.
         val gate = (MIN_SAMPLE_DIST / state.zoom).coerceAtMost(MIN_SAMPLE_DIST)
-        val t = (timeMs - strokeStartTimeMs).toDouble()
         if (force || last == null || Pt(last.x, last.y).manhattanTo(local) >= gate ||
             (stroke.tool == Tool.BRUSH && brushPressSample(last, pressure, t))
         ) {

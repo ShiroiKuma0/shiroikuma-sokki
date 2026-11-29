@@ -12,7 +12,7 @@
         <item name="android:windowBackground">@color/launch_stage</item>
         <item name="android:statusBarColor">@color/launch_stage</item>
         <item name="android:navigationBarColor">@color/launch_stage</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
 </resources>
