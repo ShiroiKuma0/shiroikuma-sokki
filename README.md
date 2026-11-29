@@ -13,7 +13,7 @@ reorder by dragging, and an eight-category backup with identity-checked sister-a
 
 Installs **side-by-side** with upstream (app id `shiroikuma.sokki`).
 
-**📥 Latest release: [`0.9.4+001`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
+**📥 Latest release: [`0.9.11+001`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange?style=flat-square" alt="License" /></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
@@ -117,18 +117,49 @@ wrong can be diagnosed without leaving the page.
 ## 🎨 The 白い熊 速記 UI page
 
 A settings page for the whole house look, reached from the sidebar or by long-pressing the
-Preferences cog. Eleven colour slots, font, text size and weight, border thickness (down to none),
-corner roundness (down to square), icon size and row spacing — and **every section previews itself**,
-with colour edits landing on the live chrome as you pick them.
+Preferences cog. On top sits a pill to the app's own settings and an **index of chips** — one per
+section, each with its icon. Tap a chip to jump; long-press and drag it, and the chips reorder under
+your finger while the sections below follow. The fifteen sections fold, and start folded, so the
+page opens as a table of contents rather than a scroll.
+
+Every colour is settable **in the section of the thing it paints**: eleven foundation colours and
+43 item colours — the frame of a button, the dot of a switch that is off, the icon of a menu row
+that deletes — each a swatch row with a one-tap reset. An untouched item follows the colour it
+derives from; a touched one keeps yours. Font, text size and weight, border thickness, corner
+roundness, icon size and row spacing are there too, and **every section previews itself**.
 
 Colours are picked with four RGBA sliders over a live swatch, alpha included, with one-click boxes
 prefilled from the recent-colour store the ink palette already kept. Fonts reuse the existing font
-catalogue — bundled families, generic tokens and your own imported files alike — each option drawn in
-its own glyphs, and the choice drives the app's typography rather than this page alone.
+catalogue, each option drawn in its own glyphs.
 
-It layers over upstream's computed palette rather than replacing it, so the appearance modes and
-Material You paths still work underneath, and a master switch returns the stock chrome without losing
-a single edit.
+It layers over upstream's computed palette rather than replacing it, and a master switch returns the
+stock chrome — colours, buttons, switches and menus alike — without losing a single edit.
+
+---
+
+## 💊 Nothing filled: pills, outlined switches, menus you can read by colour
+
+On a black ground a filled yellow button is a slab. So **no control in the app is filled**:
+
+- **Buttons are outlined pills.** The one thing a dialog or a block is for has a 3 dp frame and a
+  bold label; every other action has a thin one. A button that deletes lends its red to frame and
+  label. The create button, the Go buttons and the audio player's play disc are rings.
+- **Switches are an outline with a dot** — right and bright when on, left and dim when off.
+- **Menu rows are full-width pills** with the icon inside, and the icon is coloured by what the row
+  does: green brings in or restores, blue writes, orange copies and shares, rose locks and hides,
+  red deletes. A menu is read by colour before it is read by word.
+- **The sidebar and every caption of Preferences** carry icons in the same colours.
+
+All of it reaches upstream's screens through single-line hooks in the few funnels upstream already
+routes its menus, dialogs and settings through — so not one of its 96 menu rows was edited.
+
+---
+
+## 🌐 App language
+
+The first section of the UI page: 日本語 and English as two pills that are always in reach, with
+“System default” under them. The whole app is translated into Japanese — upstream's captions and
+the fork's own, 1,350 strings — and the choice survives an update.
 
 Because the house palette makes every surface black, Material's usual way of lifting a dialog off the
 page — a lighter surface and a shadow — collapses to nothing, and a confirmation prompt arrives as

@@ -3,6 +3,79 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
+## 0.9.11+001 — 2026-11-29
+
+Built on upstream **v0.9.11** (`versionCode` 72), as 0.9.11+001 — rebased from v0.9.4 through
+v0.9.10.
+
+### The black-yellow look, on every surface
+
+- **No control is filled any more.** Every text button, filled button and dialog button is an
+  outlined pill: the main action of a dialog or a block has a 3 dp frame and a bold label, every
+  other a 1.25 dp frame; a button that deletes is red in frame and label; a disabled one fades to
+  38 %.
+- **Rings instead of discs:** the create button on the home screen, the two Go buttons of the page
+  jump, the audio player's play button and the table editor's round handles.
+- **Outlined switches** everywhere — an outline with a solid dot, right and in the accent when on,
+  left and in an opaque dim yellow when off. The on / off check boxes of Preferences and of the
+  settings panels wear the compact form.
+- **Menus:** every action row is a full-width outlined pill with its icon inside, coloured by what
+  the row does (bring in · write · about · copy and share · view · lock and hide · delete); a row
+  that opens further rows keeps its ›; destructive rows are red; the line between groups is a
+  clear 1 dp darker accent. Lists of choices stay lists of choices. The Arrange, Paste and
+  send-text rows, which had no icon, have one.
+- **Dialogs** take their ground, frame, title and text from colours of their own.
+- **Sidebar and rail icons** are coloured by what the entry does, and **every caption of
+  Preferences** has an icon.
+- **Long-press tips, the snackbar and the fork's toasts** are framed panels in one set of colours.
+
+### The 白い熊 速記 UI page
+
+- **A draggable index of chips** on top, one per section, each with its section's icon: tap to
+  unfold and jump, long-press to drag — the chips reorder under the finger and the sections follow.
+- **Fifteen folding sections,** folded by default, each heading with an icon in one of seven
+  colours that says what kind of thing the section is. Order and fold state are remembered and
+  travel in the backup.
+- **“App settings”** — a pill on top that opens Preferences.
+- **43 item colours** beside the eleven foundation colours, each a swatch row in the section of the
+  thing it paints, with a ↺ once it has left its default. An untouched item follows the colour it
+  derives from.
+- **New sections:** Buttons, Dialogs, Switches and sliders, Menus, Lists, Toasts and tips, and
+  Maintenance with *Reset section order* and *Reset all colours*.
+- **Rows:** actions are pills that hug their label, with the explanation beneath; every row has an
+  icon sized by its label; explained rows carry a thin left rule; row spacing defaults to 2 dp.
+- **The token row** is split into the token, a *Copy* pill and a red *Regenerate* pill.
+
+### Language
+
+- **App language** is the first section of the UI page: a dialog with 日本語 and English pinned as
+  two pills, “System default” in a box beneath, and flags. The choice is stored by the app and
+  handed back to the system at start, so it survives an update.
+- **The UI page, the Export / Import panel and both pickers are translated:** they were English
+  only; 212 strings are now in English and Japanese.
+- **Japanese for everything upstream added since 0.9.4.**
+
+### Carried onto the new base
+
+- The 速記 paper pattern is drawn in upstream's new canvas settings preview.
+- The launch screen and the classic launcher foreground are black and yellow again.
+- An ink palette that is still the fork's old default set is recognised as untouched, so it takes
+  upstream's new colours that follow light and dark mode.
+- The foreground-service and notification permissions are upstream's own declarations now.
+
+### What the new base brings (upstream's work)
+
+- Audio: record while you write and the ink replays in sync; attach audio files.
+- PDFs you can open and write on directly, still readable in any reader; much smaller exports;
+  PDF filter sliders; rotate pages.
+- Tape that hides content until peeled; an insert-space tool; pen stabilization and pen opacity;
+  an eyedropper; ink widths in half-pixel steps; improved stroke engine, speed and calligraphy pens.
+- Copy and move pages between notes, merge and pin notes, drag pages to reorder, group and arrange
+  items, crop pictures, photos from the camera, share a selection as an image.
+- Rich text boxes, markdown callouts, links and emoji, code highlighting in 13 more languages.
+- A UI refresh, read-only mode, autoscroll, a toolbar that drags to any edge, free page movement,
+  page turning by keys, settings export and import, new launcher icons.
+
 ## 0.9.4+001 — 2026-10-22
 
 Built on upstream **v0.9.4** (`versionCode` 65), as 0.9.4+001 — rebased from v0.9.0 through v0.9.3.
