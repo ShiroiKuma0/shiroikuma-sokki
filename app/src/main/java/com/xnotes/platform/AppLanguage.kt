@@ -32,12 +32,34 @@ object AppLanguage {
     /** Switches the app to [tag] and redraws [activity] in it. */
     fun set(activity: Activity, tag: String) {
         if (tag == current(activity)) return
+        // Kept in the app's own preferences on every Android version: see [reassert].
+        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tag).apply()
         if (Build.VERSION.SDK_INT >= 33) {
             activity.getSystemService(LocaleManager::class.java)?.applicationLocales =
                 if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
         } else {
-            activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tag).apply()
             activity.recreate()
+        }
+    }
+
+    /**
+     * Puts the stored choice back where the system has lost it. EMUI does not keep the per-app
+     * language across a sideloaded update, so from Android 13 the tag is stored here as well and
+     * handed to the system again at start. An install that chose its language before the tag was
+     * stored has none yet: the system's own answer is adopted then, never overwritten.
+     */
+    fun reassert(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val system = current(ctx)
+        if (!prefs.contains(KEY)) {
+            prefs.edit().putString(KEY, system).apply()
+            return
+        }
+        val stored = prefs.getString(KEY, "") ?: ""
+        if (stored != system) {
+            ctx.getSystemService(LocaleManager::class.java)?.applicationLocales =
+                if (stored.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(stored)
         }
     }
 

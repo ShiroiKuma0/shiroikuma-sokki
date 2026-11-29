@@ -408,8 +408,8 @@ private fun TableEditOverlay(editor: Editor, table: FlowTable) {
 
             if (fi == 0) {
                 key("done") {
-                    Centered((p.vp.right + px(30.dp)).toFloat(), plusY, 30.dp, 30.dp, Modifier.clip(CircleShape).background(accent).clickable { editor.endTableEdit() }, tip = stringResource(R.string.done)) {
-                        Icon(Icons.Filled.Check, stringResource(R.string.done), tint = palette.bg.toComposeColor(), modifier = Modifier.size(18.dp))
+                    Centered((p.vp.right + px(30.dp)).toFloat(), plusY, 30.dp, 30.dp, Modifier.clip(CircleShape).sokkiFill(accent, main = false).clickable { editor.endTableEdit() }, tip = stringResource(R.string.done)) {
+                        Icon(Icons.Filled.Check, stringResource(R.string.done), tint = sokkiFillInk(palette.bg.toComposeColor()), modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -473,8 +473,8 @@ private fun Centered(
 @Composable
 private fun PlusButton(x: Float, y: Float, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    Centered(x, y, 22.dp, 22.dp, Modifier.clip(CircleShape).background(palette.accent.toComposeColor()).clickable(onClick = onClick), tip = stringResource(R.string.insert)) {
-        Icon(Icons.Filled.Add, stringResource(R.string.insert), tint = palette.bg.toComposeColor(), modifier = Modifier.size(16.dp))
+    Centered(x, y, 22.dp, 22.dp, Modifier.clip(CircleShape).sokkiFill(palette.accent.toComposeColor(), main = false).clickable(onClick = onClick), tip = stringResource(R.string.insert)) {
+        Icon(Icons.Filled.Add, stringResource(R.string.insert), tint = sokkiFillInk(palette.bg.toComposeColor()), modifier = Modifier.size(16.dp))
     }
 }
 

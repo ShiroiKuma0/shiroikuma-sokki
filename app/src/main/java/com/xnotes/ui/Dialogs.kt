@@ -127,7 +127,7 @@ internal fun SheetDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         title,
-                        color = palette.text.toComposeColor(),
+                        color = sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_TITLE, palette.text.toComposeColor()),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         lineHeight = 22.sp,
@@ -135,7 +135,7 @@ internal fun SheetDialog(
                     )
                     action?.invoke(this)
                 }
-                if (text != null) Text(text, color = palette.textDim.toComposeColor(), fontSize = 14.sp, lineHeight = 20.sp)
+                if (text != null) Text(text, color = sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_TEXT, palette.textDim.toComposeColor()), fontSize = 14.sp, lineHeight = 20.sp)
             }
             if (content != null) {
                 Column(
@@ -159,8 +159,8 @@ private fun DialogSheet(width: Dp, gap: Dp, content: @Composable ColumnScope.() 
             Modifier
                 .width(width)
                 .clip(shape)
-                .background(panelColors().sheet)
-                .border(1.dp, LocalPalette.current.border.toComposeColor(), shape)
+                .background(sokkiRole(com.xnotes.settings.SokkiRole.DIALOG_GROUND, panelColors().sheet))
+                .border(sokkiDialogBorder(), shape) // fork: the dialog roles of the UI page
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
@@ -177,6 +177,7 @@ internal fun SheetButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    if (sokkiLook()) { SokkiSheetPill(label, modifier, kind, enabled, onClick); return } // fork: every button a pill
     val palette = LocalPalette.current
     val card = panelColors().card
     val (fill, ink) = when {

@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -285,12 +284,12 @@ private fun PageCard(editor: Editor) {
                     Modifier
                         .height(44.dp)
                         .clip(CircleShape)
-                        .background(palette.accent.toComposeColor())
+                        .sokkiFill(palette.accent.toComposeColor()) // fork: never a filled button
                         .clickable(role = Role.Button, onClick = ::jump)
                         .padding(horizontal = 20.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.go), color = palette.onAccent.toComposeColor(), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.go), color = sokkiFillInk(palette.onAccent.toComposeColor()), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             } else {
                 RoundButton(XnotesIcons.next, stringResource(R.string.next_page)) { editor.nextPage() }

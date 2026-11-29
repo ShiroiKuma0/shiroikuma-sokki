@@ -476,11 +476,11 @@ private fun ToolbarHint(name: String, description: String?, key: List<HintKey> =
                     androidx.compose.foundation.Canvas(Modifier.padding(top = 2.dp).size(width = 28.dp, height = 14.dp)) {
                         val y = size.height / 2
                         if (k.ring) {
-                            drawLine(androidx.compose.ui.graphics.Color(0xFFFFFF00), Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
+                            drawLine(palette.accent.toComposeColor(), Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
                             drawCircle(k.color, radius = 5.dp.toPx(), center = Offset(size.width / 2, y), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                         } else {
                             drawLine(k.color.copy(alpha = 0.6f), Offset(3.dp.toPx(), y), Offset(size.width - 3.dp.toPx(), y), strokeWidth = 10.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                            drawLine(androidx.compose.ui.graphics.Color(0xFFFFFF00), Offset(3.dp.toPx(), y), Offset(size.width - 3.dp.toPx(), y), strokeWidth = 1.5.dp.toPx())
+                            drawLine(palette.accent.toComposeColor(), Offset(3.dp.toPx(), y), Offset(size.width - 3.dp.toPx(), y), strokeWidth = 1.5.dp.toPx())
                         }
                     }
                     // The colour's name, before the dash, stands out from what it means.

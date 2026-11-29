@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -133,6 +132,7 @@ internal fun PrefCaption(text: String, info: String? = null, onClick: (() -> Uni
         Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        SokkiCaptionIcon(text, 13.sp) // fork: an icon for every caption
         Text(
             text,
             color = palette.accent.toComposeColor(),
@@ -524,7 +524,7 @@ internal fun PrefNavRow(title: String, desc: String?, icon: ImageVector?, traili
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = palette.accent.toComposeColor(), modifier = Modifier.size(22.dp))
+        if (icon != null) Icon(icon, null, tint = sokkiIconTint(icon, palette.accent.toComposeColor()), modifier = Modifier.size(22.dp))
         PrefLabel(title, desc, modifier = Modifier.weight(1f))
         trailing?.invoke()
         Icon(XnotesIcons.next, null, tint = palette.textDim.toComposeColor(), modifier = Modifier.size(18.dp))
@@ -534,6 +534,10 @@ internal fun PrefNavRow(title: String, desc: String?, icon: ImageVector?, traili
 /** A quiet text button at a page's end, or on a row; [color] marks one that cannot be undone. */
 @Composable
 internal fun PrefTextButton(label: String, modifier: Modifier = Modifier, color: Color? = null, onClick: () -> Unit) {
+    if (sokkiLook()) { // fork: an action is a pill; [color] marks a destructive one
+        SokkiPill(label, modifier, destructive = color != null, onClick = onClick)
+        return
+    }
     Box(
         modifier
             .height(40.dp)

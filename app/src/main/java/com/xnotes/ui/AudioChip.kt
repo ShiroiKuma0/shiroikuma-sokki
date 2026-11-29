@@ -285,19 +285,19 @@ private fun PlayerPanel(session: AudioPlayback.Session, onDismiss: () -> Unit) {
                     Modifier
                         .size(52.dp)
                         .clip(CircleShape)
-                        .background(accent)
+                        .sokkiFill(accent) // fork: a ring, never a filled disc
                         .clickable { AudioPlayback.toggle() }
                         .semantics { contentDescription = playLabel },
                     contentAlignment = Alignment.Center,
                 ) {
-                    PlayGlyph(session.playing, palette.onAccent.toComposeColor(), 20.dp)
+                    PlayGlyph(session.playing, sokkiFillInk(palette.onAccent.toComposeColor()), 20.dp)
                 }
                 SkipButton(XnotesIcons.skipForward, stringResource(R.string.audio_forward)) { AudioPlayback.skip(10_000) }
             }
             HorizontalDivider(Modifier.padding(top = 8.dp), color = palette.border.toComposeColor())
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 val followLabel = stringResource(R.string.audio_follow)
-                androidx.compose.material3.Switch(
+                Switch(
                     checked = AudioPlayback.follow,
                     onCheckedChange = { AudioPlayback.follow = it },
                     modifier = Modifier.semantics { contentDescription = followLabel },

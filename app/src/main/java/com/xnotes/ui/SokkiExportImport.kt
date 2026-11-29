@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,12 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
+import com.xnotes.R
 import com.xnotes.settings.SokkiBackup
 import com.xnotes.ui.icons.XnotesIcons
 import com.xnotes.ui.theme.LocalPalette
@@ -65,7 +66,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val accent = palette.accent.toComposeColor()
-    val warn = SokkiWarnRed.toComposeColor()
+    val warn = role(com.xnotes.settings.SokkiRole.PAGE_WARNING)
 
     var dirLabel by remember { mutableStateOf(SokkiBackup.backupDirLabel(ctx)) }
     var latest by remember { mutableStateOf<Pair<String, Long>?>(null) }
@@ -101,7 +102,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
                 runCatching {
                     val current = editor.settingsJson()
                     ctx.contentResolver.openInputStream(uri).use { input ->
-                        requireNotNull(input) { "could not read that file" }
+                        requireNotNull(input) { ctx.getString(R.string.skui_err_read) }
                         SokkiBackup.import(ctx, current, input)
                     }
                 }
@@ -112,14 +113,13 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
                     editor.applyImportedSettings(imported.merged)
                     PanelResult(
                         ok = true,
-                        title = "Import finished",
-                        body = "Restored ${imported.categories.size} " +
-                            (if (imported.categories.size == 1) "category" else "categories") + ":\n" +
-                            imported.categories.joinToString("\n") { "· ${it.label}" },
+                        title = ctx.getString(R.string.skui_import_done),
+                        body = ctx.getString(R.string.skui_import_done_body, imported.categories.size) + "\n" +
+                            imported.categories.joinToString("\n") { "· ${ctx.getString(it.labelRes)}" },
                         isImport = true,
                     )
                 },
-                onFailure = { PanelResult(false, "Import failed", it.message ?: "Unknown error", isImport = true) },
+                onFailure = { PanelResult(false, ctx.getString(R.string.skui_import_failed), it.message ?: ctx.getString(R.string.skui_unknown_error), isImport = true) },
             )
         }
     }
@@ -127,12 +127,12 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
     fun runExport() {
         val cats = SokkiBackup.Cat.entries.filter { it.id in selected }
         if (cats.isEmpty()) {
-            result = PanelResult(false, "Nothing to export", "No categories selected.")
+            result = PanelResult(false, ctx.getString(R.string.skui_export_nothing), ctx.getString(R.string.skui_export_nothing_body))
             return
         }
         val treeUri = SokkiBackup.backupDirUri(ctx)
         if (treeUri == null) {
-            result = PanelResult(false, "Export failed", "No backup directory set.")
+            result = PanelResult(false, ctx.getString(R.string.skui_export_failed), ctx.getString(R.string.skui_export_no_dir))
             return
         }
         busy = true
@@ -141,17 +141,17 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
                 runCatching {
                     val json = editor.settingsJson()
                     val name = SokkiBackup.timestampedName()
-                    val dir = DocumentFile.fromTreeUri(ctx, treeUri) ?: error("Backup directory is unavailable.")
+                    val dir = DocumentFile.fromTreeUri(ctx, treeUri) ?: error(ctx.getString(R.string.skui_err_dir_unavailable))
                     dir.findFile("$name.part")?.delete()
                     // Written as .part and renamed only once closed: a killed export must never
                     // leave something a later restore would mistake for a real backup.
-                    val part = dir.createFile("application/zip", "$name.part") ?: error("Could not create the file.")
+                    val part = dir.createFile("application/zip", "$name.part") ?: error(ctx.getString(R.string.skui_err_create))
                     try {
                         val count = ctx.contentResolver.openOutputStream(part.uri).use { out ->
-                            requireNotNull(out) { "Could not write to the backup directory." }
+                            requireNotNull(out) { ctx.getString(R.string.skui_err_write) }
                             SokkiBackup.export(ctx, json, cats, out)
                         }
-                        if (!part.renameTo(name)) error("Could not finish writing $name.")
+                        if (!part.renameTo(name)) error(ctx.getString(R.string.skui_err_finish, name))
                         val bytes = dir.findFile(name)?.length() ?: 0L
                         Triple(name, bytes, count)
                     } catch (e: Exception) {
@@ -166,11 +166,11 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
                     latest = name to bytes
                     PanelResult(
                         ok = true,
-                        title = "Export finished",
-                        body = "$name\n${SokkiBackup.humanSize(bytes)} · $count categories",
+                        title = ctx.getString(R.string.skui_export_done),
+                        body = ctx.getString(R.string.skui_export_done_body, name, SokkiBackup.humanSize(bytes), count),
                     )
                 },
-                onFailure = { PanelResult(false, "Export failed", it.message ?: "Unknown error") },
+                onFailure = { PanelResult(false, ctx.getString(R.string.skui_export_failed), it.message ?: ctx.getString(R.string.skui_unknown_error)) },
             )
         }
     }
@@ -186,7 +186,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text(
-                "Export / Import",
+                stringResource(R.string.skui_sec_export),
                 Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
@@ -195,8 +195,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Back up everything settable in 白い熊 速記 as one ZIP, or restore it. " +
-                    "Importing merges — categories missing from an archive are left alone.",
+                stringResource(R.string.skui_exim_intro),
                 Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 fontSize = 11.sp,
@@ -215,13 +214,13 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
             ) {
                 Column {
                     Text(
-                        "Backup directory",
+                        stringResource(R.string.skui_backup_dir),
                         fontSize = 10.sp,
                         color = if (dirLabel == null) warn else palette.textDim.toComposeColor(),
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        dirLabel ?: "Not set — tap to choose a directory",
+                        dirLabel ?: stringResource(R.string.skui_backup_dir_unset),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = if (dirLabel == null) warn else palette.text.toComposeColor(),
@@ -232,8 +231,8 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                latest?.let { (n, b) -> "Last backup: $n · ${SokkiBackup.humanSize(b)}" }
-                    ?: if (dirLabel == null) "No directory set, so nothing can be exported yet." else "No backup in this directory yet.",
+                latest?.let { (n, b) -> stringResource(R.string.skui_last_backup, n, SokkiBackup.humanSize(b)) }
+                    ?: stringResource(if (dirLabel == null) R.string.skui_no_dir_yet else R.string.skui_no_backup_yet),
                 fontSize = 10.sp,
                 color = if (dirLabel == null) warn else palette.textDim.toComposeColor(),
             )
@@ -241,7 +240,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
             Spacer(Modifier.height(12.dp))
             AccentHairline()
             CheckRow(
-                "Select all",
+                stringResource(R.string.skui_select_all),
                 bold = true,
                 checked = selected.size == SokkiBackup.Cat.entries.size,
             ) { on ->
@@ -249,7 +248,7 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
                 if (on) selected.addAll(SokkiBackup.Cat.entries.map { it.id })
             }
             SokkiBackup.Cat.entries.forEach { cat ->
-                CheckRow(cat.label, bold = false, checked = cat.id in selected) { on ->
+                CheckRow(stringResource(cat.labelRes), bold = false, checked = cat.id in selected) { on ->
                     if (on) selected.add(cat.id) else selected.remove(cat.id)
                 }
             }
@@ -258,16 +257,19 @@ fun SokkiExportImportPanel(editor: Editor, onDismiss: () -> Unit, onFinished: ()
             Spacer(Modifier.height(14.dp))
             // ArcaneChat button bar: Cancel alone left, the two actions grouped right.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Pill("Cancel", enabled = !busy, onClick = onDismiss)
+                SokkiPill(stringResource(R.string.cancel), enabled = !busy, onClick = onDismiss)
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill("Import", enabled = !busy) { pickImport.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
-                    Pill("Export", enabled = !busy && dirLabel != null) { runExport() }
+                    SokkiPill(stringResource(R.string.skui_import), enabled = !busy, opens = true, icon = XnotesIcons.importDoc) {
+                        pickImport.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                    }
+                    // Export is what the panel is for: the main pill.
+                    SokkiPill(stringResource(R.string.skui_export), main = true, enabled = !busy && dirLabel != null, icon = XnotesIcons.exportDoc) { runExport() }
                 }
             }
             if (busy) {
                 Spacer(Modifier.height(8.dp))
-                Text("Working…", fontSize = 11.sp, color = palette.textDim.toComposeColor())
+                Text(stringResource(R.string.skui_working), fontSize = 11.sp, color = palette.textDim.toComposeColor())
             }
         }
     }
@@ -299,14 +301,14 @@ private fun ResultDialog(r: PanelResult, onClose: () -> Unit) {
             Text(
                 r.title,
                 fontWeight = FontWeight.Bold,
-                color = if (r.ok) accent else SokkiWarnRed.toComposeColor(),
+                color = if (r.ok) accent else role(com.xnotes.settings.SokkiRole.PAGE_WARNING),
             )
         },
         text = { Text(r.body, fontSize = 13.sp, color = palette.text.toComposeColor()) },
         confirmButton = {
             // An import may want a restart for cached fonts; either choice closes the chain.
             TextButton(onClick = onClose) {
-                Text(if (r.ok && r.isImport) "Later" else "OK", color = accent)
+                Text(stringResource(if (r.ok && r.isImport) R.string.skui_later else R.string.skui_ok))
             }
         },
     )
@@ -345,24 +347,5 @@ private fun CheckRow(label: String, bold: Boolean, checked: Boolean, onChange: (
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             color = palette.text.toComposeColor(),
         )
-    }
-}
-
-/** Fully round: 50dp radius, 1.5dp accent stroke, black fill, accent text. */
-@Composable
-private fun Pill(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    val palette = LocalPalette.current
-    val accent = palette.accent.toComposeColor()
-    val shape = RoundedCornerShape(50.dp)
-    val tint = if (enabled) accent else palette.textDim.toComposeColor()
-    Box(
-        Modifier
-            .clip(shape)
-            .background(palette.bg.toComposeColor())
-            .border(1.5.dp, tint, shape)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 20.dp, vertical = 9.dp),
-    ) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = tint)
     }
 }

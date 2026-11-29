@@ -34,6 +34,8 @@ fun XnotesTheme(
     // chrome's Text/Button/Menu components read — so a font or size change lands app-wide rather
     // than only where the UI page happens to draw.
     val typography = rememberUiTypography(ui)
+    // What is drawn outside a composition (a toast) reads the theme from here.
+    androidx.compose.runtime.SideEffect { com.xnotes.ui.SokkiLive.ui = ui }
     CompositionLocalProvider(LocalPalette provides palette, LocalSokkiUi provides ui) {
         MaterialTheme(
             colorScheme = palette.composeColorScheme(),

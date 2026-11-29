@@ -46,7 +46,8 @@ we use the plain `+NNN` versionName.
 | ABI | `arm64-v8a` only (upstream ships three) | `app/build.gradle.kts` → the second `ndk { }` block |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-sokki.jks` (alias `sokki`) | `app/build.gradle.kts` (upstream's own signing block reads it) |
 | De-branding | our name + our GitHub links everywhere user-visible | `values/strings.xml`, `ui/AboutPane.kt`, `ui/Backstage.kt` |
-| 白い熊 速記 UI page | the whole house look, settable + live-previewed | `ui/SokkiUiPane.kt`, `ui/SokkiPickers.kt`, `settings/SokkiUi.kt`, `ui/theme/UiFonts.kt` |
+| 白い熊 速記 UI page | the whole house look, settable + live-previewed | `ui/SokkiUiPane.kt`, `ui/SokkiPickers.kt`, `ui/SokkiLanguage.kt`, `settings/SokkiUi.kt`, `settings/SokkiRoles.kt`, `ui/theme/UiFonts.kt` |
+| Black-yellow widgets | pills, the outlined switch, pill menu rows, role-coloured icons | `ui/SokkiWidgets.kt`, plus one-line hooks in upstream’s funnels (see the UI page section) |
 | Export / Import | category ZIP + the Kōjiki-style panel | `ui/SokkiExportImport.kt`, `settings/SokkiBackup.kt` |
 | Pen pressure | measured input band + response curve, per tool | `ui/SokkiPressure.kt`, `core/stroke/StrokeEngine.kt`, `core/tools/ToolConfig.kt` |
 | 保存復元 automation | token-gated receiver + foreground service | `automation/` |
@@ -54,16 +55,40 @@ we use the plain `+NNN` versionName.
 ### The 白い熊 速記 UI page
 
 `BackstageView.SOKKI_UI` — reached from the sidebar, or by **long-pressing the Preferences cog**.
-Built in the kxkb page format: 20sp bold headings underlined only as wide as their own text, a thin
-hairline opening each section, rows indented 24dp per level, and row padding that is itself a
-setting (tight by default). Sections: Export/Import · Pen pressure · Theme · Colours · Typography ·
-Shape & lines · Icons & density, each with a live preview.
+Built to the global **black-yellow-theme** skill (applied at 0.9.11+001; what is still open is listed in the skill’s “Done” entry): the “App settings”
+pill, a draggable index of chips, and fifteen folding sections, folded by default — App language ·
+Export / Import · Pen pressure · Foundation · Text · Buttons · Dialogs · Switches and sliders · Menus ·
+Lists · Note page · Toasts and tips · Shape and lines · This page · Maintenance. Order and fold state
+live in `SokkiUi` (`sectionOrder`, `sectionsOpen`), so they travel in the export.
 
+**The look reaches upstream through one-line hooks, never through rewritten screens** (the mixed
+way, chosen by 白い熊 on 2026-11-29). Upstream funnels nearly everything, so each hook covers every
+call site:
+
+| Surface | Hook | Draws |
+| --- | --- | --- |
+| Menus | `DropdownMenuItem` / `MenuItem` / `MenuDivider` / `ChoiceMenuItem` in `ui/Popups.kt` | `SokkiMenuRow` — full-width pill, icon coloured by role (`iconRoleOf`, a table keyed by icon) |
+| Dialog buttons | `SheetButton` in `ui/Dialogs.kt` | `SokkiSheetPill` — confirm 3 dp bold, destroy red |
+| Switches, text / filled buttons | same-package `Switch`, `TextButton`, `Button`, `FilledTonalButton` in `ui/SokkiWidgets.kt` | they shadow Material’s wherever the file does **not** import Material’s — after a sync, a new upstream `import androidx.compose.material3.Switch` (or `TextButton`, `Button`) in `ui/` must be removed again |
+| Preferences captions | `SectionTitle` / `FieldLabel` / `CheckRow` in `ui/PreferencesPane.kt` | `SokkiCaptionIcon` (table keyed by string resource), `SokkiOnOff` |
+| Filled accent buttons | `Modifier.sokkiFill` / `sokkiFillInk` | a ring instead of a fill |
+
+Every hook is gated by `sokkiLook()` — with the page’s master switch off, upstream’s widget is drawn.
+
+- **`settings/SokkiRoles.kt`** is the role table: `SokkiRole` (item roles, each with a default
+  *derived* from the foundation and an override stored in `SokkiUi.roles`), `UiSection` (the section
+  registry — key, title, colour kind — in the default order) and `SectionKind`. `SokkiUiTest` holds
+  the default order to the rules: App language first, no two neighbours of one colour, rose once.
+- **Every string of the page is a resource** (`skui_*`, English and Japanese). The generator and its
+  key check are in the session scratch only; add a new string to both files by hand and compare the
+  key sets before a build.
 - **`settings/SokkiUi.kt`** holds every attribute with its black-yellow default, and `applyTo()`
   repaints upstream's computed `Palette`. Upstream's appearance modes and Material You paths are
   untouched underneath — the master switch turns our layer off and stock chrome returns.
 - **Colours** are picked with four RGBA sliders over a live swatch, with one-click boxes above them
-  prefilled from `Settings.recentColors` (the store the ink palette already kept).
+  prefilled from `Settings.recentColors` (the store the ink palette already kept). Each of the
+  eleven foundation slots and each item role is a swatch row in the section of its item, with a ↺
+  once it has left its default; “Reset all colours” is in Maintenance.
 - **Fonts** come from the existing `FontCatalog` — bundled families, generic tokens and
   user-imported files alike — so there is no second font store. `UiFonts` only wraps the Android
   `Typeface` for Compose, and the choice drives `MaterialTheme.typography` app-wide.

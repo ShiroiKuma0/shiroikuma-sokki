@@ -255,6 +255,7 @@ private fun TipChip(text: String, hint: String?, shortcut: String?) {
         Modifier
             .shadow(TIP_ELEVATION, shape)
             .background(bg, shape)
+            .sokkiTipFrame(shape) // fork: a tip is framed like every panel that floats
             .widthIn(max = TIP_MAX_WIDTH)
             .padding(start = 10.dp, end = if (shortcut != null) 6.dp else 10.dp, top = 6.dp, bottom = 6.dp),
     ) {
