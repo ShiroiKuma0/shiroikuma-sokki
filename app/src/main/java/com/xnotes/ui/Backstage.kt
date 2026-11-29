@@ -626,7 +626,7 @@ private fun BackstageMain(
                 BackstageView.HOME -> HomePane(editor, calls, createMode, onCreateMode, sidebarOpen, onShowSidebar, link)
                 BackstageView.PREFERENCES -> PreferencesPane(editor, compact, sidebarOpen, onShowSidebar, onBackToHome, onImportCodeTheme, onImportFont, onBackup)
                 BackstageView.TRASH -> TrashPane(editor, sidebarOpen, onShowSidebar, onOpenPreferences)
-                BackstageView.SOKKI_UI -> SokkiUiPane(editor, onImportFont, onClosePage = onBackToHome)
+                BackstageView.SOKKI_UI -> SokkiUiPane(editor, onImportFont, onClosePage = onBackToHome, onOpenSettings = onOpenPreferences)
                 BackstageView.ABOUT -> AboutPane()
             }
         }
@@ -666,7 +666,7 @@ private fun Command(
             .padding(SIDEBAR_ROW_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = label, tint = (if (selected) palette.selectionForeground else palette.accent).toComposeColor(), modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = label, tint = if (selected) palette.selectionForeground.toComposeColor() else sokkiIconTint(icon, palette.accent.toComposeColor()), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(14.dp))
         Text(
             label,
@@ -695,7 +695,7 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean = false
                     .background(if (selected) palette.selectionBackground.toComposeColor() else Color.Transparent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, if (labelled) null else label, tint = (if (selected) palette.selectionForeground else palette.accent).toComposeColor(), modifier = Modifier.size(20.dp))
+                Icon(icon, if (labelled) null else label, tint = if (selected) palette.selectionForeground.toComposeColor() else sokkiIconTint(icon, palette.accent.toComposeColor()), modifier = Modifier.size(20.dp))
             }
             if (labelled) {
                 Spacer(Modifier.height(4.dp))
@@ -927,6 +927,11 @@ private fun CreateButton(
                 onClick = { if (exporting) onExport() else menuOpen = true },
                 expanded = exporting,
                 shape = CircleShape,
+                // Fork: the create button is an outlined ring, never a filled one.
+                modifier = Modifier.sokkiFabRing(),
+                containerColor = sokkiFabGround(),
+                contentColor = sokkiFabInk(),
+                elevation = sokkiFabElevation(),
             )
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

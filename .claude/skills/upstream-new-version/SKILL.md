@@ -119,6 +119,7 @@ does **not** apply here — we use the plain `+NNN` versionName.
    | De-branding | no "xnotes" in user-visible text, our GitHub links in About | `ui/AboutPane.kt`, `ui/Backstage.kt` |
    | 白い熊 速記 UI page | `BackstageView.SOKKI_UI` + the sidebar entry + the cog's long-press | `ui/SokkiUiPane.kt`, `ui/SokkiPickers.kt`, `settings/SokkiUi.kt`, `ui/theme/UiFonts.kt`, `ui/Backstage.kt` |
    | Theme hooks | `SokkiUi.applyTo` at the end of `buildPalette`; `XnotesTheme(palette, ui)` | `ui/Editor.kt`, `ui/theme/XnotesTheme.kt`, `MainActivity.kt` |
+   | Black-yellow hooks | the `sokkiLook()` lines in upstream’s funnels survive, and no file of `ui/` imports Material’s `Switch`, `TextButton`, `Button` or `FilledTonalButton` (`grep -rnE 'import androidx.compose.material3.(Switch|TextButton|Button|FilledTonalButton)$' app/src/main/java/com/xnotes/ui` must list nothing) | `ui/Popups.kt`, `ui/Dialogs.kt`, `ui/ToolMenu.kt`, `ui/SettingsPanel.kt`, `ui/PreferencesPane.kt`, `ui/Backstage.kt`, `ui/Tooltip.kt`, `ui/SokkiWidgets.kt` |
    | Backup + automation | the export engine, the panel, the token-gated receiver + service | `settings/SokkiBackup.kt`, `ui/SokkiExportImport.kt`, `automation/`, `AndroidManifest.xml` |
    | Kept as infrastructure | `com.xnotes` namespace, `.xnote` format, `libxnotests`, `xnotes.gl` log tags, `XnotesIcons`/`XnotesTheme` symbols | throughout |
    | Committed agent files | `CLAUDE.md`, `.claude/` un-ignored; signing material ignored | `.gitignore` |

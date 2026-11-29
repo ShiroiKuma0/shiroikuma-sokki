@@ -169,6 +169,7 @@ class EditorActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.xnotes.platform.AppLanguage.reassert(this) // fork: EMUI drops the per-app language on a sideloaded update
         com.xnotes.platform.FontCatalog.init(this)
         com.xnotes.platform.TemplateLibrary.init(this)
         com.xnotes.ui.AudioPlayback.init(this)
@@ -1103,7 +1104,7 @@ private fun EditorScreen(
         val importCodeTheme = { importCodeThemeLauncher.launch(arrayOf("*/*")) }
         val importFont = { importFontLauncher.launch(arrayOf("*/*")) }
         val backup = { export: Boolean ->
-            if (export) exportSettingsLauncher.launch("xnotes-settings-${java.time.LocalDate.now()}.zip")
+            if (export) exportSettingsLauncher.launch("sokki-settings-${java.time.LocalDate.now()}.zip")
             else importSettingsLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
         }
         Box(modifier = Modifier.fillMaxSize().padding(inner).consumeWindowInsets(contentInsets)) {

@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xnotes.R
 import com.xnotes.core.model.Rgba
 import com.xnotes.settings.argbHex
 import com.xnotes.ui.icons.XnotesIcons
@@ -77,7 +78,7 @@ fun SokkiColorPickerDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Recent",
+                    stringResource(R.string.skui_recent),
                     fontSize = 11.sp,
                     color = palette.textDim.toComposeColor(),
                 )
@@ -120,18 +121,12 @@ fun SokkiColorPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(current) }) {
-                Text("Apply", color = palette.accent.toComposeColor())
-            }
+            TextButton(onClick = { onConfirm(current) }) { Text(stringResource(R.string.skui_apply)) }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { set(default) }) {
-                    Text("Default", color = palette.textDim.toComposeColor())
-                }
-                TextButton(onClick = onDismiss) {
-                    Text("Cancel", color = palette.textDim.toComposeColor())
-                }
+                TextButton(onClick = { set(default) }) { Text(stringResource(R.string.default_choice)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )
@@ -174,24 +169,20 @@ fun SokkiFontPickerDialog(
     val choices = remember { UiFonts.choices() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Font", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.skui_font), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                FontOptionRow("System", "", current == "", onPick)
+                FontOptionRow(stringResource(R.string.skui_font_system), "", current == "", onPick)
                 choices.forEach { c ->
                     FontOptionRow(c.label, c.face.id, current == c.face.id, onPick)
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onImport) {
-                Text("Import a font file…", color = palette.accent.toComposeColor())
-            }
+            TextButton(onClick = onImport) { Text(stringResource(R.string.skui_font_import) + "  ›") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = palette.textDim.toComposeColor())
-            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.skui_close)) }
         },
     )
 }

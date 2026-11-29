@@ -464,12 +464,12 @@ private fun GoButton(onClick: () -> Unit) {
             .padding(end = 4.dp)
             .height(LocalBar.current.circle)
             .clip(CircleShape)
-            .background(palette.accent.toComposeColor())
+            .sokkiFill(palette.accent.toComposeColor()) // fork: never a filled button
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(stringResource(R.string.go), color = palette.onAccent.toComposeColor(), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.go), color = sokkiFillInk(palette.onAccent.toComposeColor()), fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 

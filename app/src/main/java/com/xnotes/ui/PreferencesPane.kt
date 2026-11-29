@@ -37,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -595,7 +594,7 @@ fun PreferencesPane(
                     if (font.mono) {
                         Text(stringResource(R.string.mono_suffix), color = palette.accent.toComposeColor(), fontSize = 11.sp)
                     }
-                    TextButton(onClick = { editor.removeCustomFont(font.face) }) { Text(stringResource(R.string.remove), fontSize = 12.sp) }
+                    TextButton(onClick = { editor.removeCustomFont(font.face) }, destructive = true) { Text(stringResource(R.string.remove), fontSize = 12.sp) }
                 }
             }
 
@@ -767,7 +766,10 @@ fun PreferencesPane(
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = LocalPalette.current.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SokkiCaptionIcon(text, 15.sp) // fork: an icon for every caption
+        Text(text, color = LocalPalette.current.text.toComposeColor(), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    }
 }
 
 /** One stylus side button: the tool it arms while held, and the action a click of it runs. */
@@ -830,7 +832,10 @@ private const val GLASS_DETENT = 3
 
 @Composable
 private fun FieldLabel(text: String) {
-    Text(text, color = LocalPalette.current.accent.toComposeColor(), fontSize = 13.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SokkiCaptionIcon(text, 13.sp)
+        Text(text, color = LocalPalette.current.accent.toComposeColor(), fontSize = 13.sp)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -1103,7 +1108,7 @@ internal fun PageColorGridPopup(initial: Rgba?, onDismiss: () -> Unit, onPick: (
 @Composable
 private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!checked) }) {
-        Checkbox(checked = checked, onCheckedChange = onChange)
+        SokkiOnOff(checked, onChange) // fork: an on / off setting wears the outlined switch
         Spacer(Modifier.width(2.dp))
         Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 14.sp)
     }

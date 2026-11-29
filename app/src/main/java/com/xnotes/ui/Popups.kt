@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -817,6 +816,11 @@ internal fun DropdownMenuItem(
     selected: Boolean = false,
     danger: Boolean = false,
 ) {
+    // Fork: an action row is a full-width outlined pill; a row of a pure choice list stays as it is.
+    if (sokkiLook() && !LocalMenuChoice.current) {
+        SokkiMenuRow(text, onClick, modifier, leadingIcon, trailingIcon, enabled, selected, danger)
+        return
+    }
     val palette = LocalPalette.current
     val fg = when {
         !enabled -> palette.disabled
@@ -864,6 +868,8 @@ internal fun MenuItem(
     more: Boolean = false,
     onClick: () -> Unit,
 ) {
+    // Fork: the icon says what the row does, and that is the colour it is drawn in.
+    CompositionLocalProvider(LocalMenuIconRole provides iconRoleOf(icon)) {
     DropdownMenuItem(
         text = { Text(label) },
         onClick = onClick,
@@ -872,6 +878,7 @@ internal fun MenuItem(
         enabled = enabled,
         danger = danger,
     )
+    }
 }
 
 /** The first row of a menu's sub-page: its [label], and the way back to the rows it came from. */
@@ -887,6 +894,7 @@ internal fun MenuBack(label: String, onBack: () -> Unit) {
 /** The hairline between a menu's groups. */
 @Composable
 internal fun MenuDivider() {
+    if (sokkiLook()) { SokkiMenuDivider(); return } // fork: the clear line between a menu's groups
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(1.dp).background(LocalPalette.current.border.toComposeColor()))
 }
 
@@ -913,12 +921,15 @@ internal fun ChoiceMenuItem(
 ) {
     val palette = LocalPalette.current
     val fg = (if (selected) palette.selectionForeground else palette.text).toComposeColor()
+    // Fork: a list of choices is not a list of actions, so its rows are not pills.
+    CompositionLocalProvider(LocalMenuChoice provides true) {
     DropdownMenuItem(
         text = { text(fg) },
         onClick = onClick,
         trailingIcon = trailingIcon?.let { icon -> { icon(fg) } },
         selected = selected,
     )
+    }
 }
 
 @Composable

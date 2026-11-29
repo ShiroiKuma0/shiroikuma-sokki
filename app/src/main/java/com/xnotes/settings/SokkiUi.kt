@@ -48,8 +48,33 @@ data class SokkiUi(
     /** Icon edge length in dp. */
     val iconSizeDp: Int = 22,
     /** Vertical padding inside a settings row in dp — the page's density control. */
-    val rowPaddingDp: Int = 4,
+    val rowPaddingDp: Int = 2,
+
+    // ---- item roles & the page's own arrangement -----------------------------------------------
+    /** Overrides of [SokkiRole] defaults, by role key. A role that is not here follows its default. */
+    val roles: Map<String, Rgba> = emptyMap(),
+    /** The UI page's sections as dragged, by [UiSection.key]; empty is the default order. */
+    val sectionOrder: List<String> = emptyList(),
+    /** The sections that are unfolded; every section starts folded. */
+    val sectionsOpen: Set<String> = emptySet(),
 ) {
+    /** The colour of an item: its override when one is set, else the default it derives. */
+    fun role(r: SokkiRole): Rgba = roles[r.key] ?: r.default(this)
+
+    /** Sets [r], or with null hands it back to its default. */
+    fun withRole(r: SokkiRole, value: Rgba?): SokkiUi =
+        copy(roles = if (value == null || value == r.default(this)) roles - r.key else roles + (r.key to value))
+
+    /** Every colour back to its default: the foundation slots and all item roles. */
+    fun withDefaultColours(): SokkiUi {
+        val d = SokkiUi()
+        return copy(
+            bg = d.bg, panel = d.panel, paper = d.paper, paperBorder = d.paperBorder, accent = d.accent,
+            border = d.border, text = d.text, textDim = d.textDim, surface = d.surface,
+            surfaceHi = d.surfaceHi, menuBg = d.menuBg, roles = emptyMap(),
+        )
+    }
+
     fun color(slot: ColorSlot): Rgba = when (slot) {
         ColorSlot.BG -> bg
         ColorSlot.PANEL -> panel
@@ -103,7 +128,22 @@ data class SokkiUi(
             surfaceHi = surfaceHi,
             menuBg = menuBg,
             isDark = true,
-            materialColors = com.xnotes.ui.theme.MaterialColors.seeded(accent, dark = true),
+            // The mixed way: upstream's screens keep reading the scheme, and every entry they
+            // read by name is fed from an item role of its own instead of all following the accent.
+            materialColors = seeded(this).copy(
+                onPrimary = role(SokkiRole.ON_ACCENT),
+                primaryContainer = role(SokkiRole.SELECTION_GROUND),
+                onPrimaryContainer = role(SokkiRole.SELECTION_INK),
+                secondaryContainer = role(SokkiRole.SLIDER_TRACK),
+                outline = role(SokkiRole.FIELD_OUTLINE),
+                error = role(SokkiRole.BUTTON_DELETE),
+                onError = bg,
+                inverseSurface = role(SokkiRole.TOAST_GROUND),
+                inverseOnSurface = role(SokkiRole.TOAST_TEXT),
+                // Upstream's "disabled" is this at 38 %.
+                onSurface = text,
+                onSurfaceVariant = textDim,
+            ),
         )
     }
 
@@ -127,6 +167,9 @@ data class SokkiUi(
         .put("corner_radius_dp", cornerRadiusDp)
         .put("icon_size_dp", iconSizeDp)
         .put("row_padding_dp", rowPaddingDp)
+        .put("roles", JSONObject().also { o -> roles.forEach { (k, v) -> o.put(k, argbHex(v)) } })
+        .put("section_order", org.json.JSONArray(sectionOrder))
+        .put("sections_open", org.json.JSONArray(sectionsOpen.toList()))
 
     companion object {
         /** Forgiving load: any missing or malformed field falls back to its black-yellow default. */
@@ -134,6 +177,17 @@ data class SokkiUi(
             if (o == null) return SokkiUi()
             val d = SokkiUi()
             fun col(key: String, fallback: Rgba) = parseArgb(o.optString(key, "")) ?: fallback
+            fun strings(key: String): List<String> =
+                o.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+            // A block written before the item roles existed: its row padding was the old default
+            // of 4 dp, never a choice, so it moves to the settled 2 dp with the rest of the page.
+            val legacy = !o.has("roles")
+            val roles = o.optJSONObject("roles")?.let { r ->
+                r.keys().asSequence().mapNotNull { k ->
+                    val c = parseArgb(r.optString(k, ""))
+                    if (c != null && SokkiRole.byKey(k) != null) k to c else null
+                }.toMap()
+            } ?: emptyMap()
             return SokkiUi(
                 enabled = o.optBoolean("enabled", d.enabled),
                 bg = col("bg", d.bg),
@@ -153,7 +207,11 @@ data class SokkiUi(
                 borderWidthDp = o.optInt("border_width_dp", d.borderWidthDp).coerceIn(0, 8),
                 cornerRadiusDp = o.optInt("corner_radius_dp", d.cornerRadiusDp).coerceIn(0, 32),
                 iconSizeDp = o.optInt("icon_size_dp", d.iconSizeDp).coerceIn(12, 40),
-                rowPaddingDp = o.optInt("row_padding_dp", d.rowPaddingDp).coerceIn(0, 20),
+                rowPaddingDp = o.optInt("row_padding_dp", d.rowPaddingDp).coerceIn(0, 20)
+                    .let { if (legacy && it == 4) d.rowPaddingDp else it },
+                roles = roles,
+                sectionOrder = strings("section_order"),
+                sectionsOpen = strings("sections_open").toSet(),
             )
         }
     }
@@ -186,20 +244,31 @@ private val BLACK = Rgba(0, 0, 0, 255)
 private val YELLOW = Rgba(255, 255, 0, 255)
 
 /**
- * The chrome colours the UI page exposes, each with the black-yellow value it starts at and a
- * one-line description of what it actually paints — the page shows that under the row label so a
- * slot is picked by what it does, not by guessing from its name.
+ * The foundation colours, each with the black-yellow value it starts at, a one-line description of
+ * what it actually paints — the page shows that under the row label, so a slot is picked by what it
+ * does — and the section of the UI page its swatch row sits in. These two primaries are written
+ * here and nowhere else.
  */
-enum class ColorSlot(val label: String, val about: String, val default: Rgba) {
-    BG("Background", "The window behind everything", BLACK),
-    PANEL("Panel", "Sidebar and backstage chrome", BLACK),
-    PAPER("Page", "The note page itself", BLACK),
-    PAPER_BORDER("Page border", "The outline around the page", YELLOW),
-    ACCENT("Accent", "Selection, highlights, active controls", YELLOW),
-    BORDER("Border", "Dividers and control outlines", YELLOW),
-    TEXT("Text", "Primary labels", YELLOW),
-    TEXT_DIM("Dim text", "Secondary and helper lines", Rgba(190, 190, 0, 255)),
-    SURFACE("Surface", "Toolbars and raised controls", BLACK),
-    SURFACE_HI("Raised surface", "Pressed and hovered controls", Rgba(26, 26, 26, 255)),
-    MENU_BG("Menu", "Popup and dropdown backgrounds", BLACK),
+enum class ColorSlot(
+    @androidx.annotation.StringRes val label: Int,
+    @androidx.annotation.StringRes val about: Int,
+    val default: Rgba,
+    val section: UiSection,
+) {
+    BG(com.xnotes.R.string.skui_slot_bg, com.xnotes.R.string.skui_slot_bg_about, BLACK, UiSection.FOUNDATION),
+    PANEL(com.xnotes.R.string.skui_slot_panel, com.xnotes.R.string.skui_slot_panel_about, BLACK, UiSection.FOUNDATION),
+    PAPER(com.xnotes.R.string.skui_slot_paper, com.xnotes.R.string.skui_slot_paper_about, BLACK, UiSection.NOTE_PAGE),
+    PAPER_BORDER(com.xnotes.R.string.skui_slot_paper_border, com.xnotes.R.string.skui_slot_paper_border_about, YELLOW, UiSection.NOTE_PAGE),
+    ACCENT(com.xnotes.R.string.skui_slot_accent, com.xnotes.R.string.skui_slot_accent_about, YELLOW, UiSection.FOUNDATION),
+    BORDER(com.xnotes.R.string.skui_slot_border, com.xnotes.R.string.skui_slot_border_about, YELLOW, UiSection.FOUNDATION),
+    TEXT(com.xnotes.R.string.skui_slot_text, com.xnotes.R.string.skui_slot_text_about, YELLOW, UiSection.TEXT),
+    TEXT_DIM(com.xnotes.R.string.skui_slot_text_dim, com.xnotes.R.string.skui_slot_text_dim_about, Rgba(200, 200, 0, 255), UiSection.TEXT),
+    SURFACE(com.xnotes.R.string.skui_slot_surface, com.xnotes.R.string.skui_slot_surface_about, BLACK, UiSection.FOUNDATION),
+    SURFACE_HI(com.xnotes.R.string.skui_slot_surface_hi, com.xnotes.R.string.skui_slot_surface_hi_about, Rgba(26, 26, 26, 255), UiSection.FOUNDATION),
+    MENU_BG(com.xnotes.R.string.skui_slot_menu_bg, com.xnotes.R.string.skui_slot_menu_bg_about, BLACK, UiSection.MENUS),
+    ;
+
+    companion object {
+        fun of(section: UiSection): List<ColorSlot> = entries.filter { it.section == section }
+    }
 }

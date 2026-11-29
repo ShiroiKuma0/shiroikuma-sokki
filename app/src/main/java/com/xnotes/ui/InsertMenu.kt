@@ -77,6 +77,7 @@ internal fun InsertMenuRow(
     supporting: String? = null,
     onClick: () -> Unit,
 ) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalMenuIconRole provides iconRoleOf(icon)) { // fork: icon by role
     DropdownMenuItem(
         text = {
             if (supporting == null) {
@@ -93,4 +94,5 @@ internal fun InsertMenuRow(
         enabled = enabled,
         onClick = onClick,
     )
+    }
 }

@@ -45,22 +45,25 @@ object SokkiBackup {
      */
     enum class Cat(
         val id: String,
+        /** The category's name in the automation contract — English, read by sister apps. */
         val label: String,
+        /** The same name as the panel and the notification show it, in the app's language. */
+        @androidx.annotation.StringRes val labelRes: Int,
         val keys: List<String> = emptyList(),
         val files: Boolean = false,
         val defaultSelected: Boolean = true,
     ) {
-        UI("ui", "白い熊 速記 UI (colours · fonts · sizes)", listOf("sokki_ui")),
-        PREFS("prefs", "Preferences (appearance · page · stylus · zoom)", listOf("prefs")),
+        UI("ui", "白い熊 速記 UI (colours · fonts · sizes)", com.xnotes.R.string.skui_cat_ui, listOf("sokki_ui")),
+        PREFS("prefs", "Preferences (appearance · page · stylus · zoom)", com.xnotes.R.string.skui_cat_prefs, listOf("prefs")),
         TOOLS(
-            "tools", "Tools & toolbars",
+            "tools", "Tools & toolbars", com.xnotes.R.string.skui_cat_tools,
             listOf("tools", "shape_config", "toolbar_colors", "toolbar_color_count", "toolbar_layout", "canvas_toolbar_layout", "active_color", "recent_colors"),
         ),
-        VIEW("view", "View defaults", listOf("view_defaults", "render_scale")),
-        TEXT("text", "New-note & new-canvas defaults (text · page · background)", listOf("new_note_style", "new_note_flow", "new_canvas_background")),
-        EXPLORER("explorer", "Explorer (directory · sorting · start-up)", listOf("browse_root", "explorer_sort_key", "explorer_sort_descending", "start_on_home", "sidebar_visible")),
-        FONTS("fonts", "Imported fonts", files = true),
-        CODE_THEME("code_theme", "Imported code theme", files = true);
+        VIEW("view", "View defaults", com.xnotes.R.string.skui_cat_view, listOf("view_defaults", "render_scale")),
+        TEXT("text", "New-note & new-canvas defaults (text · page · background)", com.xnotes.R.string.skui_cat_text, listOf("new_note_style", "new_note_flow", "new_canvas_background")),
+        EXPLORER("explorer", "Explorer (directory · sorting · start-up)", com.xnotes.R.string.skui_cat_explorer, listOf("browse_root", "explorer_sort_key", "explorer_sort_descending", "start_on_home", "sidebar_visible")),
+        FONTS("fonts", "Imported fonts", com.xnotes.R.string.skui_cat_fonts, files = true),
+        CODE_THEME("code_theme", "Imported code theme", com.xnotes.R.string.skui_cat_code_theme, files = true);
 
         companion object {
             fun byId(id: String): Cat? = entries.firstOrNull { it.id == id }
