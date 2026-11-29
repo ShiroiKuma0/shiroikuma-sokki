@@ -16,7 +16,7 @@ class StrokeTiltTest {
 
     private fun tilted() = Stroke(
         Tool.BRUSH, ToolDefaults.configFor(Tool.BRUSH),
-        mutableListOf(Sample(0.0, 0.0, 0.5, 0.0, 0.7, 0.0), Sample(10.0, 0.0, 0.5, 8.0, 0.7, 0.0), Sample(20.0, 0.0, 0.5, 16.0, 0.7, 0.0)),
+        mutableListOf(Sample(0.0, 0.0, 0.5, 0.0, tilt = 0.7, lean = 0.0), Sample(10.0, 0.0, 0.5, 8.0, tilt = 0.7, lean = 0.0), Sample(20.0, 0.0, 0.5, 16.0, tilt = 0.7, lean = 0.0)),
     )
 
     @Test fun anUntiltedStrokeCarriesNoTilt() {
@@ -27,7 +27,7 @@ class StrokeTiltTest {
     @Test fun samplesAddedOneByOneKeepTheirTilt() {
         val s = Stroke(Tool.BRUSH, ToolDefaults.configFor(Tool.BRUSH), mutableListOf())
         s.addSample(Sample(0.0, 0.0, 0.5))
-        s.addSample(Sample(5.0, 0.0, 0.5, 4.0, 0.4, 1.0))
+        s.addSample(Sample(5.0, 0.0, 0.5, 4.0, tilt = 0.4, lean = 1.0))
         assertTrue(s.hasTilt)
         assertEquals(0.0, s.samples[0].tilt, 1e-6)
         assertEquals(0.4, s.samples[1].tilt, 1e-6)

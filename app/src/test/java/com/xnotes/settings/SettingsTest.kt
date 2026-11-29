@@ -334,7 +334,9 @@ class SettingsTest {
         assertEquals(edited, s.toolbarColorsLight)
         val lightEdited = s.copy(toolbarColorsLight = edited.toMutableList().also { it[0] = Rgba(4, 5, 6) })
         val back = Settings.fromJson(lightEdited.toJson())
-        assertEquals(edited, back.toolbarColorsDark)
+        // The fork's sets lead with the house yellow, so they are one longer: the edited fifteen
+        // come back as they were, and the sixteenth slot is filled from the presets.
+        assertEquals(edited, back.toolbarColorsDark.take(edited.size))
         assertEquals(Rgba(4, 5, 6), back.toolbarColorsLight[0])
     }
 

@@ -136,6 +136,8 @@ val ToolbarItem.hintRes: Int
         ToolbarItem.LASSO -> R.string.toolbar_hint_lasso
         ToolbarItem.SCREENSHOT -> R.string.toolbar_hint_screenshot
         ToolbarItem.WAND -> R.string.toolbar_hint_wand
+        ToolbarItem.TAPE -> R.string.toolbar_hint_tape
+        ToolbarItem.INSERT_SPACE -> R.string.toolbar_hint_insert_space
         ToolbarItem.SHAPE -> R.string.toolbar_hint_shape
         ToolbarItem.RULER -> R.string.toolbar_hint_ruler
         ToolbarItem.TEXT -> R.string.toolbar_hint_text
@@ -144,17 +146,7 @@ val ToolbarItem.hintRes: Int
         ToolbarItem.IMAGE -> R.string.toolbar_hint_image
         ToolbarItem.UNDO -> R.string.toolbar_hint_undo
         ToolbarItem.REDO -> R.string.toolbar_hint_redo
-        ToolbarItem.PAGE_NAV -> R.string.toolbar_hint_page_nav
-        ToolbarItem.STYLES -> R.string.toolbar_hint_styles
-        ToolbarItem.MARGINS -> R.string.toolbar_hint_margins
-        ToolbarItem.VIEW -> R.string.toolbar_hint_view
-        ToolbarItem.ZOOM -> R.string.toolbar_hint_zoom
-        ToolbarItem.FIT -> R.string.toolbar_hint_fit
-        ToolbarItem.ZOOM_LOCK -> R.string.toolbar_hint_zoom_lock
-        ToolbarItem.FULLSCREEN -> R.string.toolbar_hint_fullscreen
         ToolbarItem.COLORS -> R.string.toolbar_hint_colors
-        ToolbarItem.WAYPOINTS -> R.string.toolbar_hint_waypoints
-        ToolbarItem.MINIMAP -> R.string.toolbar_hint_minimap
         ToolbarItem.TITLE -> R.string.toolbar_title
     }
 
