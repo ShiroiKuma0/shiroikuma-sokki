@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -68,9 +69,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xnotes.R
+import com.xnotes.settings.Chrome
 import com.xnotes.settings.SokkiRole
 import com.xnotes.settings.SokkiUi
 import com.xnotes.ui.icons.XnotesIcons
+import com.xnotes.ui.theme.LocalBasePalette
+import com.xnotes.ui.theme.LocalPalette
 import com.xnotes.ui.theme.LocalSokkiUi
 import com.xnotes.ui.theme.toComposeColor
 import java.util.IdentityHashMap
@@ -104,6 +108,15 @@ internal fun sokkiRole(r: SokkiRole, off: Color): Color = if (sokkiLook()) role(
 internal object SokkiLive {
     @Volatile
     var ui: SokkiUi = SokkiUi()
+
+    /** [r] for a draw scope, which is not a composition: the role while the look is on, else [off]. */
+    fun role(r: SokkiRole, off: Color): Color = ui.let { if (it.enabled) it.role(r).toComposeColor() else off }
+
+    /** The line, ring or handle of an overlay drawn over a picture; upstream's is white. */
+    val overlayMark: Color get() = role(SokkiRole.OVERLAY_MARK, Color.White)
+
+    /** What sets such a mark off from the picture, and shades what is cut away; upstream's is black. */
+    val overlayHalo: Color get() = role(SokkiRole.OVERLAY_HALO, Color.Black)
 }
 
 internal const val DISABLED_ALPHA = 0.38f
@@ -144,8 +157,10 @@ private val ICON_ROLES: IdentityHashMap<ImageVector, IconRole> by lazy {
             listOf(share, copy, cut, paste, duplicate, exportDoc, save, extract, moveToFolder, split, pdfFile, pdf, scissors)
                 .forEach { put(it, IconRole.SHARE) }
             // locks, hides, breaks a tie, stops
-            listOf(lock, unlock, eyeOff, unlink, close, stop, ungroup)
+            listOf(lock, unlock, eyeOff, unlink, close, stop, ungroup, closeOthers, closeRight, separate, toolbarHide)
                 .forEach { put(it, IconRole.BLOCK) }
+            // starts something that then runs by itself
+            listOf(hourglass, pomodoro, stopwatch).forEach { put(it, IconRole.CONNECT) }
             put(trash, IconRole.DELETE)
         }
     }
@@ -463,6 +478,52 @@ internal fun SokkiMenuRow(
     }
 }
 
+/**
+ * A menu's toggle row: plain, 36 dp, its icon and label on the pills' own edges and the compact
+ * outlined switch at the right — never a pill, never a check box. With the look off it is upstream's
+ * row with its [trailingIcon].
+ */
+@Composable
+internal fun SokkiToggleMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    checked: Boolean,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    iconRole: IconRole = IconRole.VIEW,
+) {
+    if (!sokkiLook()) {
+        DropdownMenuItem(text = text, onClick = onClick, leadingIcon = leadingIcon, trailingIcon = trailingIcon)
+        return
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .sizeIn(minWidth = 112.dp, maxWidth = 280.dp, minHeight = 36.dp)
+            .toggleable(
+                value = checked,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Switch,
+                onValueChange = { onClick() },
+            )
+            .padding(start = 22.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (leadingIcon != null) {
+            CompositionLocalProvider(LocalContentColor provides role(iconRole.role)) {
+                Box(Modifier.padding(end = 12.dp).widthIn(min = 20.dp), contentAlignment = Alignment.Center) { leadingIcon() }
+            }
+        }
+        CompositionLocalProvider(LocalContentColor provides role(SokkiRole.MENU_LABEL)) {
+            ProvideTextStyle(TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)) {
+                Box(Modifier.weight(1f).padding(end = 8.dp)) { text() }
+            }
+        }
+        SokkiSwitch(checked, compact = true)
+    }
+}
+
 /** The line between a menu's groups: 1 dp, an opaque darker accent, its ends on the pills' edges. */
 @Composable
 internal fun SokkiMenuDivider() {
@@ -522,10 +583,10 @@ private val CAPTION_ICONS: Map<Int, ImageVector> by lazy {
             R.string.material_contrast to contrast, R.string.pref_corners to shape,
             R.string.pref_start_fullscreen to fullscreen, R.string.pref_finger_draws to edit,
             R.string.pref_zoom_lock_pan to lock, R.string.pref_detect_shapes to shape,
-            R.string.pref_pen_button_hold to eraser, R.string.pref_pen_button_hover to eraser,
+            R.string.pref_pen_button_1 to eraser, R.string.pref_pen_button_hover to eraser,
             R.string.pref_two_finger_tap to undo, R.string.pref_three_finger_tap to redo,
-            R.string.pref_stylus_double_tap to edit, R.string.pref_stylus_button_tap to edit,
-            R.string.pref_redmi_buttons to edit, R.string.pref_volume_keys_turn_pages to pages,
+            R.string.pref_stylus_double_tap to edit, R.string.pref_pen_button_2 to eraser,
+            R.string.pref_volume_keys_turn_pages to pages,
             R.string.pref_filename_template to file, R.string.pref_default_page_size to pageSize,
             R.string.pref_orientation to rotateRight, R.string.pref_hide_page_borders to eyeOff,
             R.string.pref_side_margin_px to margins, R.string.pref_page_colour to palette,
@@ -538,6 +599,13 @@ private val CAPTION_ICONS: Map<Int, ImageVector> by lazy {
             R.string.pref_disable_front_buffering to autoscroll, R.string.pref_default_code_language to text,
             R.string.pref_code_theme to palette, R.string.pref_toolbar_style to sliders,
             R.string.pref_toolbar_position to sidebar, R.string.pref_toolbar_size to zoomIn,
+            // 0.9.12–0.9.13
+            R.string.pref_keep_screen_on to eye, R.string.pref_scroll_momentum to autoscroll,
+            R.string.pref_open_in_tabs to tabs, R.string.pref_four_finger_tap to tabs,
+            R.string.pref_liquid_glass to contrast, R.string.pref_glass_intensity to contrast,
+            R.string.pref_import_pdfs to importDoc, R.string.pref_toolbar_colours_n to palette,
+            R.string.pref_cache_memory_auto to layers, R.string.pref_cache_memory_mb to layers,
+            R.string.pref_tab_memory_auto to tabs, R.string.pref_tab_memory_mb to tabs,
         )
     }
 }
@@ -553,10 +621,13 @@ internal fun SokkiCaptionIcon(text: String, fontSize: TextUnit) {
     if (!sokkiLook()) return
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
+    // A caption that carries a value ("Page margin  12 px") is known by what stands before the value.
     val byText = remember(configuration) {
-        CAPTION_ICONS.entries.associate { (id, icon) -> runCatching { context.getString(id) }.getOrDefault("") to icon }
+        CAPTION_ICONS.entries.associate { (id, icon) ->
+            runCatching { context.getString(id) }.getOrDefault("").substringBefore('%').trim().trim('"').trim() to icon
+        }
     }
-    val icon = byText[text] ?: XnotesIcons.sliders
+    val icon = byText[text] ?: byText.entries.firstOrNull { (head, _) -> head.isNotEmpty() && text.startsWith(head) }?.value ?: XnotesIcons.sliders
     Icon(icon, null, tint = role(iconRoleOf(icon).role), modifier = Modifier.padding(end = 6.dp).size(labelIconSize(fontSize)))
 }
 
@@ -612,3 +683,82 @@ internal fun Modifier.sokkiFill(off: Color, main: Boolean = true): Modifier =
 /** The label or glyph on such a button: the button's own ink instead of upstream's ink-on-accent. */
 @Composable
 internal fun sokkiFillInk(off: Color): Color = sokkiRole(SokkiRole.BUTTON_TEXT, off)
+
+// ---- upstream's surfaces, each with roles of its own --------------------------------------------
+
+/** Set around a tool menu or settings panel: the menu about to open is that panel, not a plain menu. */
+internal val LocalPanelOpening = compositionLocalOf { false }
+
+/**
+ * Draws [content] as one of upstream's surfaces: upstream's code keeps reading `LocalPalette`, and
+ * finds there the palette built from that surface's own roles. With [chrome] null the app's own
+ * palette is back, for what is shown inside a surface without belonging to it (the UI page).
+ * Nothing changes with the look off.
+ */
+@Composable
+internal fun SokkiChrome(chrome: Chrome?, opening: Boolean = false, content: @Composable () -> Unit) {
+    val ui = LocalSokkiUi.current
+    if (!ui.enabled) {
+        content()
+        return
+    }
+    val base = LocalBasePalette.current ?: LocalPalette.current
+    val palette = remember(ui, base, chrome) { if (chrome == null) base else ui.paletteFor(chrome, base) }
+    CompositionLocalProvider(LocalPalette provides palette, LocalPanelOpening provides opening, content = content)
+}
+
+/**
+ * What a menu's rows are composed with: a menu opened from a toolbar or a list is a menu, not part
+ * of that surface, so it reads the app's own palette again — unless it is the panel a surface has
+ * just announced ([LocalPanelOpening]), which keeps the panel's.
+ */
+@Composable
+internal fun sokkiMenuLocals(): Array<ProvidedValue<*>> {
+    if (!sokkiLook()) return emptyArray()
+    if (LocalPanelOpening.current) return arrayOf(LocalPanelOpening provides false)
+    val base = LocalBasePalette.current ?: return emptyArray()
+    return arrayOf(LocalPalette provides base)
+}
+
+/** The ground of a plain menu opened from inside a surface: the menu ground, not that surface's. */
+@Composable
+internal fun sokkiMenuGround(asked: Color): Color {
+    if (!sokkiLook() || LocalPanelOpening.current) return asked
+    val base = LocalBasePalette.current ?: return asked
+    return if (asked == LocalPalette.current.menuBg.toComposeColor()) base.menuBg.toComposeColor() else asked
+}
+
+/**
+ * A card of a tool menu or settings panel: an outlined group instead of a filled plate — the card
+ * ground under a thin frame in the card-frame role. [off] is upstream's fill.
+ */
+@Composable
+internal fun Modifier.sokkiCard(off: Color, shape: Shape): Modifier =
+    if (sokkiLook()) background(role(SokkiRole.PANEL_CARD), shape).border(1.dp, role(SokkiRole.PANEL_CARD_FRAME), shape) else background(off)
+
+/**
+ * A button upstream draws as a filled plate on a panel — a tile, a round glyph button, a stepper —
+ * unfilled: the button ground under a regular 1.25 dp frame of its own [shape]. [main] is the one
+ * action its block is for. [off] is upstream's fill.
+ */
+@Composable
+internal fun Modifier.sokkiPlate(off: Color, shape: Shape, main: Boolean = false, enabled: Boolean = true): Modifier =
+    if (sokkiLook()) {
+        val frame = role(SokkiRole.BUTTON_FRAME).let { if (enabled) it else it.copy(alpha = it.alpha * DISABLED_ALPHA) }
+        background(role(SokkiRole.BUTTON_GROUND), shape).border(if (main) PILL_MAIN else PILL_REGULAR, frame, shape)
+    } else {
+        background(off)
+    }
+
+/** A row of a panel that opens a page: an outlined pill across the card, 1.25 dp, as a menu's action row is. */
+@Composable
+internal fun Modifier.sokkiNavRow(): Modifier =
+    if (sokkiLook()) padding(horizontal = 8.dp, vertical = 3.dp).clip(CircleShape).border(PILL_REGULAR, role(SokkiRole.BUTTON_FRAME), CircleShape) else this
+
+/** The line, ring or handle of an overlay drawn over a picture; [off] is upstream's white. */
+@Composable
+internal fun overlayMark(off: Color = Color.White): Color = sokkiRole(SokkiRole.OVERLAY_MARK, off)
+
+/** What sets such a mark off from the picture under it, and shades what is cut away; [off] is upstream's black. */
+@Composable
+internal fun overlayHalo(off: Color = Color.Black): Color = sokkiRole(SokkiRole.OVERLAY_HALO, off)

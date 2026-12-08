@@ -80,6 +80,10 @@ internal fun panelColors(): PanelColors {
     val p = LocalPalette.current
     // On glass the sheet is the glass itself and cards are faint plates on it.
     if (com.xnotes.ui.glass.LocalOnGlass.current) {
+        if (sokkiLook()) { // fork: the faint plates on glass take the rim-light role, not white
+            val light = role(com.xnotes.settings.SokkiRole.GLASS_RIM)
+            return PanelColors(Color.Transparent, light.copy(alpha = 0.06f), light.copy(alpha = 0.10f), role(com.xnotes.settings.SokkiRole.OVERLAY_HALO).copy(alpha = 0.22f))
+        }
         return if (p.isDark) PanelColors(Color.Transparent, Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.22f))
         else PanelColors(Color.Transparent, Color.White.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.05f))
     }
@@ -97,6 +101,7 @@ internal fun SettingsButton(open: Boolean, onOpen: (Boolean) -> Unit, pinned: Bo
     BackHandler(enabled = open && pinned) { onOpen(false) }
     Box {
         ToolbarIcon(XnotesIcons.settings, stringResource(R.string.settings), active = open) { onOpen(!open) }
+        SokkiChrome(com.xnotes.settings.Chrome.PANELS, opening = true) { // fork: the gear panel reads the panel roles
         DropdownMenu(
             expanded = open,
             onDismissRequest = { if (!pinned) onOpen(false) },
@@ -109,6 +114,7 @@ internal fun SettingsButton(open: Boolean, onOpen: (Boolean) -> Unit, pinned: Bo
             ProvideTextStyle(LocalTextStyle.current.copy(lineHeight = 1.3.em)) {
                 Column(Modifier.width(PANEL_WIDTH).padding(horizontal = 12.dp, vertical = 4.dp), content = content)
             }
+        }
         }
     }
 }
@@ -140,7 +146,7 @@ internal fun PanelCard(
         modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .then(if (flat) Modifier else Modifier.background(panelColors().card))
+            .then(if (flat) Modifier else Modifier.sokkiCard(panelColors().card, MaterialTheme.shapes.medium)) // fork: an outlined group
             .padding(padding),
         content = content,
     )
@@ -216,7 +222,7 @@ internal fun RoundButton(icon: ImageVector, label: String, size: Dp = 44.dp, ena
             Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(panelColors().raised)
+                .sokkiPlate(panelColors().raised, CircleShape, enabled = enabled) // fork: a ring, not a plate
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
@@ -370,6 +376,7 @@ internal fun NavRow(title: String, subtitle: String, onClick: () -> Unit, previe
     Row(
         Modifier
             .fillMaxWidth()
+            .sokkiNavRow() // fork: a row that opens a page is an outlined pill
             .height(64.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 14.dp, end = 14.dp),
@@ -408,7 +415,7 @@ internal fun QuickTile(
         modifier
             .height(92.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(if (active) palette.selectionBackground.toComposeColor() else panelColors().card)
+            .then(if (active) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier.sokkiPlate(panelColors().card, MaterialTheme.shapes.medium)) // fork: unfilled
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(start = if (compact) 10.dp else 14.dp, top = 14.dp, end = if (compact) 6.dp else 12.dp, bottom = 13.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -506,7 +513,7 @@ internal fun FitTile(label: String, icon: ImageVector, modifier: Modifier = Modi
             Modifier
                 .height(62.dp)
                 .clip(MaterialTheme.shapes.small)
-                .background(panelColors().raised)
+                .sokkiPlate(panelColors().raised, MaterialTheme.shapes.small, enabled = enabled) // fork: unfilled
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

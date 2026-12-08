@@ -156,7 +156,8 @@ private fun GlassMenuSheet(entry: GlassMenuEntry, host: LayoutCoordinates?) {
     val glassy = glassHere()
     val edge = LocalPalette.current.border.toComposeColor()
     // Glass where the page passes under it; otherwise the solid sheet a popup menu had.
-    val sheet = if (glassy) Modifier.glass(shape, sheet = true) else Modifier.shadow(6.dp, shape).background(entry.container, shape).border(1.dp, edge, shape)
+    val frame = if (com.xnotes.ui.sokkiLook()) com.xnotes.ui.sokkiSurfaceBorder() else androidx.compose.foundation.BorderStroke(1.dp, edge) // fork: the UI page owns the menu frame
+    val sheet = if (glassy) Modifier.glass(shape, sheet = true) else Modifier.shadow(6.dp, shape).background(entry.container, shape).border(frame, shape)
     CompositionLocalProvider(locals) {
         CompositionLocalProvider(LocalOnGlass provides glassy) {
             Column(

@@ -39,7 +39,7 @@ internal fun PreferencesSheet(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.32f))
+                .background(SokkiLive.overlayHalo.copy(alpha = 0.32f)) // fork: the overlay roles
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClick = close),
         )
         Box(
@@ -52,7 +52,7 @@ internal fun PreferencesSheet(
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(start = 16.dp, top = 8.dp, end = 16.dp),
         ) {
-            PreferencesPane(
+            com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.SETTINGS) { PreferencesPane(
                 editor,
                 compact = true,
                 sidebarOpen = true,
@@ -62,7 +62,7 @@ internal fun PreferencesSheet(
                 onImportFont = onImportFont,
                 onBackup = onBackup,
                 onClose = close,
-            )
+            ) }
         }
     }
 }

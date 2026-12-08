@@ -289,9 +289,10 @@ private fun ClockCell(tray: Tray, open: Boolean, onOpen: () -> Unit, onDismiss: 
     val label = if (level != null) stringResource(R.string.tray_cell, time, stringResource(R.string.tray_battery, level)) else time
     Cell(label, held = open, onClick = onOpen, popup = {
         Popover(open, onDismiss, width = null) {
-            DropdownMenuItem(
+            SokkiToggleMenuItem( // fork: a toggle row is plain, with the outlined switch
                 text = { Text(stringResource(R.string.tray_show_battery)) },
                 onClick = tray::toggleBattery,
+                checked = tray.showBattery,
                 trailingIcon = { RowCheck(tray.showBattery) },
             )
         }
@@ -338,10 +339,12 @@ private fun PlusCell(tray: Tray, open: Boolean, onToggle: () -> Unit, onDismiss:
         DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
             for (item in TrayItem.entries) {
                 if (item == TrayItem.HIDE_TOOLBAR) MenuDivider()
-                DropdownMenuItem(
+                SokkiToggleMenuItem( // fork: a toggle row is plain, with the outlined switch
                     text = { Text(trayLabel(item)) },
                     onClick = { tray.toggle(item) },
                     leadingIcon = { Icon(trayIcon(item), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    checked = tray.has(item),
+                    iconRole = iconRoleOf(trayIcon(item)),
                     trailingIcon = { RowCheck(tray.has(item)) },
                 )
             }
@@ -376,6 +379,8 @@ private fun trayIcon(item: TrayItem): ImageVector = when (item) {
 
 @Composable
 private fun Popover(open: Boolean, onDismiss: () -> Unit, width: androidx.compose.ui.unit.Dp? = POPOVER_W, content: @Composable () -> Unit) {
+    // Fork: a popover of controls is a panel and reads the panel roles; a bare list of rows is a menu.
+    SokkiChrome(if (width == null) null else com.xnotes.settings.Chrome.PANELS, opening = width != null) {
     DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
         if (width == null) {
             content()
@@ -385,6 +390,7 @@ private fun Popover(open: Boolean, onDismiss: () -> Unit, width: androidx.compos
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) { content() }
         }
+    }
     }
 }
 
@@ -401,6 +407,10 @@ private fun Readout(text: String, modifier: Modifier = Modifier) {
 /** A tall button: the main action, filled as a selection is, or a plain one on the card colour. */
 @Composable
 private fun TallButton(label: String, modifier: Modifier = Modifier, main: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    if (sokkiLook()) { // fork: an outlined pill, the main one 3 dp and bold
+        SokkiPillBox(modifier.height(44.dp), main = main, enabled = enabled, padding = 14.dp, onClick = onClick) { Text(label, fontSize = 14.sp, maxLines = 1) }
+        return
+    }
     val palette = LocalPalette.current
     val bg = if (main) palette.selectionBackground.toComposeColor() else panelColors().card
     val fg = when {
@@ -427,7 +437,7 @@ private fun ResetButton(onClick: () -> Unit) {
         Modifier
             .size(44.dp)
             .clip(MaterialTheme.shapes.medium)
-            .background(panelColors().card)
+            .sokkiPlate(panelColors().card, MaterialTheme.shapes.medium) // fork: unfilled
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -441,7 +451,7 @@ private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
         Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(panelColors().card)
+            .sokkiPlate(panelColors().card, CircleShape) // fork: a ring
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -466,7 +476,7 @@ private fun TimerPopover(tray: Tray, onDismiss: () -> Unit) {
                         .weight(1f)
                         .height(32.dp)
                         .clip(MaterialTheme.shapes.small)
-                        .background(if (on) palette.selectionBackground.toComposeColor() else panelColors().card)
+                        .then(if (on) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier.sokkiPlate(panelColors().card, MaterialTheme.shapes.small)) // fork: unfilled
                         .clickable(role = Role.Button) { tray.setTimer(m * MINUTE_MS) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -528,7 +538,7 @@ private fun PomodoroPopover(tray: Tray) {
         TallButton(stringResource(R.string.tray_skip), enabled = p.run != Run.IDLE) { tray.skipPomodoro() }
         ResetButton { tray.resetPomodoro() }
     }
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(panelColors().card).padding(vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).sokkiCard(panelColors().card, MaterialTheme.shapes.medium).padding(vertical = 4.dp)) { // fork: an outlined group
         StepperRow(stringResource(R.string.tray_focus), p.focusMin, 5) { tray.setPomodoro(focus = it) }
         StepperRow(stringResource(R.string.tray_break), p.breakMin, 1) { tray.setPomodoro(brk = it) }
         StepperRow(stringResource(R.string.tray_long_break), p.longMin, 5) { tray.setPomodoro(long = it) }
@@ -541,7 +551,7 @@ private fun StepperRow(label: String, minutes: Int, step: Int, onChange: (Int) -
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().height(44.dp).padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = palette.text.toComposeColor(), fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Row(Modifier.height(32.dp).clip(MaterialTheme.shapes.small).background(panelColors().raised), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(32.dp).clip(MaterialTheme.shapes.small).sokkiPlate(panelColors().raised, MaterialTheme.shapes.small), verticalAlignment = Alignment.CenterVertically) { // fork: unfilled
             StepButton(XnotesIcons.minus, stringResource(R.string.tray_shorter, label)) { onChange(minutes - step) }
             Text(
                 stringResource(R.string.tray_minutes, minutes),

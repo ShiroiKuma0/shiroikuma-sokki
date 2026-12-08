@@ -147,7 +147,7 @@ val ToolbarItem.hintRes: Int
         ToolbarItem.UNDO -> R.string.toolbar_hint_undo
         ToolbarItem.REDO -> R.string.toolbar_hint_redo
         ToolbarItem.COLORS -> R.string.toolbar_hint_colors
-        ToolbarItem.TITLE -> R.string.toolbar_title
+        ToolbarItem.SEARCH -> R.string.toolbar_hint_search
     }
 
 @get:StringRes

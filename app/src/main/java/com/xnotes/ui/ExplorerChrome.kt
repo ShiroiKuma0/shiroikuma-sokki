@@ -344,8 +344,8 @@ internal fun CheckRing(selected: Boolean, modifier: Modifier = Modifier) {
         modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (selected) palette.accent.toComposeColor() else Color.Black.copy(alpha = 0.3f))
-            .border(2.dp, if (selected) palette.accent.toComposeColor() else Color.White.copy(alpha = 0.85f), CircleShape),
+            .background(if (selected) palette.accent.toComposeColor() else sokkiRole(com.xnotes.settings.SokkiRole.OVERLAY_HALO, Color.Black).copy(alpha = 0.3f))
+            .border(2.dp, if (selected) palette.accent.toComposeColor() else sokkiRole(com.xnotes.settings.SokkiRole.OVERLAY_MARK, Color.White).copy(alpha = 0.85f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Icon(XnotesIcons.check, null, tint = palette.onAccent.toComposeColor(), modifier = Modifier.size(14.dp))
@@ -571,7 +571,7 @@ private fun PickerField(value: String, icon: ImageVector?, open: Boolean, modifi
         modifier
             .height(36.dp)
             .clip(shape)
-            .background(panelColors().raised)
+            .sokkiPlate(panelColors().raised, shape, main = open) // fork: unfilled
             .border(1.dp, if (open) palette.accent.toComposeColor() else Color.Transparent, shape)
             .clickable(role = Role.DropdownList, onClick = onClick)
             .padding(start = 12.dp, end = 8.dp),
@@ -594,7 +594,7 @@ private fun SortDirectionButton(key: ExplorerSortKey, descending: Boolean, onFli
             Modifier
                 .size(DIRECTION_BUTTON)
                 .clip(MaterialTheme.shapes.small)
-                .background(panelColors().raised)
+                .sokkiPlate(panelColors().raised, MaterialTheme.shapes.small) // fork: unfilled
                 .clickable(role = Role.Button, onClick = onFlip),
             contentAlignment = Alignment.Center,
         ) {

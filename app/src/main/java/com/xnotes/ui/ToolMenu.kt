@@ -77,6 +77,7 @@ internal fun ToolMenu(
     action: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    SokkiChrome(com.xnotes.settings.Chrome.PANELS, opening = true) { // fork: a tool menu reads the panel roles
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
@@ -104,6 +105,7 @@ internal fun ToolMenu(
                 content()
             }
         }
+    }
     }
 }
 
@@ -233,7 +235,7 @@ internal fun ParamSlider(
                         Modifier.size(28.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onReset),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Box(Modifier.size(22.dp).background(panelColors().raised, CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(22.dp).sokkiPlate(panelColors().raised, CircleShape), contentAlignment = Alignment.Center) { // fork: a ring
                             Icon(XnotesIcons.restore, tip, tint = palette.text.toComposeColor(), modifier = Modifier.size(13.dp))
                         }
                     }

@@ -618,13 +618,13 @@ internal fun TabDragLayer(editor: Editor, bar: TabBarState) {
                 Row(
                     Modifier
                         .height(36.dp)
-                        .background(palette.accent.toComposeColor(), large)
+                        .then(if (sokkiLook()) Modifier.background(role(com.xnotes.settings.SokkiRole.BUTTON_GROUND), large).border(PILL_MAIN, palette.accent.toComposeColor(), large) else Modifier.background(palette.accent.toComposeColor(), large)) // fork: never filled
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(land.icon, contentDescription = null, tint = palette.onAccent.toComposeColor(), modifier = Modifier.size(18.dp))
-                    Text(stringResource(land.label), color = palette.onAccent.toComposeColor(), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Icon(land.icon, contentDescription = null, tint = sokkiFillInk(palette.onAccent.toComposeColor()), modifier = Modifier.size(18.dp))
+                    Text(stringResource(land.label), color = sokkiFillInk(palette.onAccent.toComposeColor()), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }

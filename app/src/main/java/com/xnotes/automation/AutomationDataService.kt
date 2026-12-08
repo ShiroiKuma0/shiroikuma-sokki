@@ -255,7 +255,7 @@ class AutomationDataService : Service() {
         }
         return Notification.Builder(this, CHANNEL)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(if (importing) "データを戻しています" else "データを書き出しています")
+            .setContentText(getString(if (importing) R.string.skui_notif_importing else R.string.skui_notif_exporting_data))
             .setSmallIcon(
                 if (importing) android.R.drawable.stat_sys_download
                 else android.R.drawable.stat_sys_upload,

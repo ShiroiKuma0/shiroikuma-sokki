@@ -24,6 +24,7 @@ uniform float3 tint;
 uniform float2 tintAlpha;
 uniform float darkGlass;
 uniform float rimLight;
+uniform float3 rimColor;
 uniform float2 light;
 
 float sdBox(float2 p) {
@@ -59,7 +60,7 @@ half4 main(float2 xy) {
     float w = mix(1.0 - float(l), float(l), darkGlass);
     float a = mix(tintAlpha.x, tintAlpha.y, smoothstep(0.2, 0.8, w));
     rgb = mix(rgb, half3(tint), half(a));
-    rgb = rgb + (1.0 - rgb) * half(rim);
+    rgb = rgb + (half3(rimColor) - rgb) * half(rim);
     return half4(rgb, 1.0);
 }
 """
@@ -78,6 +79,8 @@ internal class GlassUniforms(
     val bend: Float, val saturation: Float,
     val tint: FloatArray, val tintMatching: Float, val tintContrasting: Float,
     val dark: Boolean, val rim: Float,
+    /** The colour the rim catches the light in (fork): white upstream, a role of the UI page with the look on. */
+    val rimColor: FloatArray = floatArrayOf(1f, 1f, 1f),
 )
 
 @RequiresApi(33)
@@ -92,5 +95,6 @@ internal fun glassShader(u: GlassUniforms): RuntimeShader = RuntimeShader(GLASS_
     setFloatUniform("tintAlpha", u.tintMatching, u.tintContrasting)
     setFloatUniform("darkGlass", if (u.dark) 1f else 0f)
     setFloatUniform("rimLight", u.rim)
+    setFloatUniform("rimColor", u.rimColor[0], u.rimColor[1], u.rimColor[2])
     setFloatUniform("light", GlassOptics.LIGHT_X.toFloat(), GlassOptics.LIGHT_Y.toFloat())
 }

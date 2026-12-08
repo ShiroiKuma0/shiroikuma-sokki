@@ -179,7 +179,7 @@ internal fun ColumnScope.ToolbarAround(
                 // The band lies over the canvas along its edge; read-only, it fades out over the pages it gave its room to.
                 val docked: @Composable BoxScope.() -> Unit = {
                     if (own && barUp) Box(Modifier.align(edgeOf(position)).zIndex(1f).then(leaving)) {
-                        bar()
+                        com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.BARS) { bar() } // fork: the toolbar reads its own roles
                         if (gone) TouchSink()
                     }
                     if (stripOver) {
@@ -209,7 +209,7 @@ internal fun ColumnScope.ToolbarAround(
                     Box(Modifier.fillMaxSize()) {
                         body {
                             if (own && barUp) Box(Modifier.align(edgeOf(position)).padding(FLOAT_MARGIN).then(leaving)) {
-                                bar()
+                                com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.BARS) { bar() } // fork: the toolbar reads its own roles
                                 if (gone) TouchSink()
                             }
                             // The strip floats along the bottom of what the bar leaves clear.
@@ -250,7 +250,7 @@ internal fun SplitToolbar(
             if (barUp) {
                 val inset = if (look.floating) Modifier.padding(FLOAT_MARGIN) else Modifier.padding(bottom = if (position.vertical) rail else 0.dp)
                 Box(Modifier.align(edgeOf(position)).then(inset).then(leaving)) {
-                    bar()
+                    com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.BARS) { bar() } // fork: the toolbar reads its own roles
                     if (reading) TouchSink()
                 }
             }

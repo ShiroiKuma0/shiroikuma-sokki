@@ -761,9 +761,12 @@ internal fun DropdownMenu(
     LaunchedEffect(ended) { if (ended) onDismissRequest() }
     // A menu that asks for it is drawn inside the pane's window, where glass can see the page.
     val menus = com.xnotes.ui.glass.reachableMenus()
+    // Fork: a menu is not part of the surface it opens from; it reads the app's own palette again.
+    val sokkiLocals = sokkiMenuLocals()
+    val containerColor = sokkiMenuGround(containerColor)
     if (inWindow && menus != null) {
         com.xnotes.ui.glass.GlassMenu(expanded && Eyedropper.target == null && !ended, onDismissRequest, offset, menus, containerColor, pinned) {
-            CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW) { content() }
+            CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW, *sokkiLocals) { content() }
         }
         return
     }
@@ -779,7 +782,7 @@ internal fun DropdownMenu(
         border = sokkiSurfaceBorder(),
     ) {
         // A menu or tip opened from inside this one hangs off its own row, not beside the rail.
-        CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW) { content() }
+        CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW, *sokkiLocals) { content() }
     }
 }
 
@@ -792,7 +795,7 @@ internal fun Modifier.floatingBar(shape: Shape = MaterialTheme.shapes.large): Mo
     val palette = LocalPalette.current
     if (com.xnotes.ui.glass.glassHere()) return glass(shape, sheet = true).clip(shape)
     return shadow(6.dp, shape)
-        .background(palette.menuBg.toComposeColor(), shape)
+        .background(sokkiRole(com.xnotes.settings.SokkiRole.BAR_FLOAT_GROUND, palette.menuBg.toComposeColor()), shape) // fork: a role of its own
         .border(1.dp, palette.border.toComposeColor(), shape)
         .clip(shape)
 }

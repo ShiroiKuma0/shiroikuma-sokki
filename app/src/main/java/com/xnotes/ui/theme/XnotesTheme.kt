@@ -22,6 +22,9 @@ fun Rgba.toComposeColor(): Color = Color(r, g, b, a)
 
 val LocalPalette = staticCompositionLocalOf { Palette.DEFAULT }
 
+/** The app's own palette (fork): what a surface with roles of its own starts from, and a menu or dialog returns to. */
+val LocalBasePalette = staticCompositionLocalOf<Palette?> { null }
+
 @Composable
 fun XnotesTheme(
     palette: Palette,
@@ -36,7 +39,7 @@ fun XnotesTheme(
     val typography = rememberUiTypography(ui)
     // What is drawn outside a composition (a toast) reads the theme from here.
     androidx.compose.runtime.SideEffect { com.xnotes.ui.SokkiLive.ui = ui }
-    CompositionLocalProvider(LocalPalette provides palette, LocalSokkiUi provides ui) {
+    CompositionLocalProvider(LocalPalette provides palette, LocalBasePalette provides palette, LocalSokkiUi provides ui) {
         MaterialTheme(
             colorScheme = palette.composeColorScheme(),
             shapes = shapes,

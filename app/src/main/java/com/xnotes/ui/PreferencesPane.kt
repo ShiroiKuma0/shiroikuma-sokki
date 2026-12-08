@@ -1110,6 +1110,7 @@ private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Uni
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onChange(!checked) }) {
         SokkiOnOff(checked, onChange) // fork: an on / off setting wears the outlined switch
         Spacer(Modifier.width(2.dp))
+        SokkiCaptionIcon(label, 14.sp) // fork: an icon for every caption
         Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 14.sp)
     }
 }
