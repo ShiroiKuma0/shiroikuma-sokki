@@ -13,7 +13,7 @@ reorder by dragging, and an eight-category backup with identity-checked sister-a
 
 Installs **side-by-side** with upstream (app id `shiroikuma.sokki`).
 
-**📥 Latest release: [`0.9.11+001`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
+**📥 Latest release: [`0.9.13+002`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange?style=flat-square" alt="License" /></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
@@ -119,12 +119,12 @@ wrong can be diagnosed without leaving the page.
 A settings page for the whole house look, reached from the sidebar or by long-pressing the
 Preferences cog. On top sits a pill to the app's own settings and an **index of chips** — one per
 section, each with its icon. Tap a chip to jump; long-press and drag it, and the chips reorder under
-your finger while the sections below follow. The fifteen sections fold, and start folded, so the
+your finger while the sections below follow. The nineteen sections fold, and start folded, so the
 page opens as a table of contents rather than a scroll.
 
 Every colour is settable **in the section of the thing it paints**: eleven foundation colours and
-43 item colours — the frame of a button, the dot of a switch that is off, the icon of a menu row
-that deletes — each a swatch row with a one-tap reset. An untouched item follows the colour it
+87 item colours — the frame of a button, the dot of a switch that is off, the ground of the tab
+strip, the icon of a menu row that deletes — each a swatch row with a one-tap reset. An untouched item follows the colour it
 derives from; a touched one keeps yours. Font, text size and weight, border thickness, corner
 roundness, icon size and row spacing are there too, and **every section previews itself**.
 
