@@ -89,8 +89,8 @@ internal fun Modifier.glass(
             color = Color.Black.copy(alpha = if (dark) 0.55f else 0.16f).toArgb()
         }
     }
-    val tint = if (dark) DARK_TINT else Color.White
-    val hairline = if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.08f)
+    val tint = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_TINT, if (dark) DARK_TINT else Color.White) // fork: the glass roles of the UI page
+    val hairline = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_RIM, if (dark) Color.White else Color.Black).copy(alpha = 0.08f)
     return this
         .then(if (lifted) Modifier.drawBehind { drawGlassShadow(shape, shadow) } else Modifier)
         .onGloballyPositioned {
@@ -155,8 +155,9 @@ private fun DrawScope.drawGlassShadow(shape: Shape, paint: android.graphics.Pain
 
 /** The rim light where the shader cannot draw it: bright along the top, a weaker kick along the bottom. */
 private fun DrawScope.drawRim(path: Path, dark: Boolean, strength: Float) {
-    val hi = Color.White.copy(alpha = (if (dark) 0.45f else 0.95f) * strength)
-    val lo = Color.White.copy(alpha = (if (dark) 0.18f else 0.6f) * strength)
+    val light = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_RIM, Color.White) // fork: the rim light is a role
+    val hi = light.copy(alpha = (if (dark) 0.45f else 0.95f) * strength)
+    val lo = light.copy(alpha = (if (dark) 0.18f else 0.6f) * strength)
     val brush = Brush.verticalGradient(0f to hi, 0.45f to Color.Transparent, 0.55f to Color.Transparent, 1f to lo)
     clipPath(path) { drawPath(path, brush, style = Stroke(3.dp.toPx())) }
 }
@@ -169,11 +170,12 @@ internal fun DrawScope.drawGlassBead(topLeft: Offset, size: Size, fill: Color, d
     val r = CornerRadius(min(size.width, size.height) / 2)
     drawRoundRect(fill.copy(alpha = fill.alpha * (if (dark) 0.85f else 0.92f)), topLeft, size, r)
     val path = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(topLeft.x, topLeft.y, topLeft.x + size.width, topLeft.y + size.height, r)) }
+    val light = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_RIM, Color.White) // fork: the rim light is a role
     val rim = Brush.verticalGradient(
-        0f to Color.White.copy(alpha = if (dark) 0.55f else 0.75f),
+        0f to light.copy(alpha = if (dark) 0.55f else 0.75f),
         0.4f to Color.Transparent,
         0.7f to Color.Transparent,
-        1f to Color.White.copy(alpha = if (dark) 0.22f else 0.35f),
+        1f to light.copy(alpha = if (dark) 0.22f else 0.35f),
         startY = topLeft.y,
         endY = topLeft.y + size.height,
     )
@@ -201,8 +203,12 @@ private class GlassPlace {
         val effect = if (glassShaded && Build.VERSION.SDK_INT >= 33) {
             // A sheet's rim is wider, so it still reads as a curved edge on a shape ten times a bar's size.
             val bezel = min((if (sheet) 24f else 16f) * d.density, min(size.width, size.height) / 2f - 1f).coerceAtLeast(1f)
-            val tint = if (dark) floatArrayOf(DARK_TINT.red, DARK_TINT.green, DARK_TINT.blue) else floatArrayOf(1f, 1f, 1f)
+            // Fork: tint and rim light are roles of the UI page while the look is on.
+            val tintRole = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_TINT, if (dark) DARK_TINT else Color.White)
+            val rimRole = com.xnotes.ui.SokkiLive.role(com.xnotes.settings.SokkiRole.GLASS_RIM, Color.White)
+            val tint = floatArrayOf(tintRole.red, tintRole.green, tintRole.blue)
             val u = GlassUniforms(
+                rimColor = floatArrayOf(rimRole.red, rimRole.green, rimRole.blue),
                 left = if (sides.left) 0f else -FAR,
                 top = if (sides.top) 0f else -FAR,
                 right = if (sides.right) size.width else size.width + FAR,

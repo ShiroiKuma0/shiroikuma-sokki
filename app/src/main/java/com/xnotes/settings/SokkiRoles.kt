@@ -23,6 +23,8 @@ enum class SokkiRole(
     val section: UiSection,
     @StringRes val label: Int,
     val default: (SokkiUi) -> Rgba,
+    /** The sub-heading this role is listed under in its section; 0 for none. */
+    @StringRes val group: Int = 0,
 ) {
     // ---- buttons -------------------------------------------------------------------------------
     BUTTON_FRAME("button_frame", UiSection.BUTTONS, R.string.skui_role_button_frame, { it.accent }),
@@ -60,6 +62,62 @@ enum class SokkiRole(
     SELECTION_GROUND("selection_ground", UiSection.LISTS, R.string.skui_role_selection_ground, { seeded(it).primaryContainer }),
     SELECTION_INK("selection_ink", UiSection.LISTS, R.string.skui_role_selection_ink, { seeded(it).onPrimaryContainer }),
 
+    // ---- the explorer and its sidebar (upstream's screens, each with roles of its own) ------------
+    LIST_GROUND("list_ground", UiSection.LISTS, R.string.skui_role_list_ground, { it.bg }),
+    LIST_TEXT("list_text", UiSection.LISTS, R.string.skui_role_list_text, { it.text }),
+    LIST_SECOND("list_second", UiSection.LISTS, R.string.skui_role_list_second, { it.textDim }),
+    LIST_ICON("list_icon", UiSection.LISTS, R.string.skui_role_list_icon, { it.accent }),
+    LIST_DIVIDER("list_divider", UiSection.LISTS, R.string.skui_role_list_divider, { it.border }),
+    LIST_CARD("list_card", UiSection.LISTS, R.string.skui_role_list_card, { it.surface }),
+
+    // ---- settings pages (upstream's screens, each with roles of its own) --------------------------
+    SET_GROUND("set_ground", UiSection.SETTINGS, R.string.skui_role_set_ground, { it.bg }),
+    SET_CAPTION("set_caption", UiSection.SETTINGS, R.string.skui_role_set_caption, { it.text }),
+    SET_NOTE("set_note", UiSection.SETTINGS, R.string.skui_role_set_note, { it.textDim }),
+    SET_ACCENT("set_accent", UiSection.SETTINGS, R.string.skui_role_set_accent, { it.accent }),
+    SET_FRAME("set_frame", UiSection.SETTINGS, R.string.skui_role_set_frame, { it.border }),
+    SET_FIELD("set_field", UiSection.SETTINGS, R.string.skui_role_set_field, { it.surface }),
+
+    // ---- toolbars (upstream's screens, each with roles of its own) --------------------------------
+    BAR_GROUND("bar_ground", UiSection.BARS, R.string.skui_role_bar_ground, { it.panel }),
+    BAR_ICON("bar_icon", UiSection.BARS, R.string.skui_role_bar_icon, { it.textDim }),
+    BAR_TEXT("bar_text", UiSection.BARS, R.string.skui_role_bar_text, { it.text }),
+    BAR_ACCENT("bar_accent", UiSection.BARS, R.string.skui_role_bar_accent, { it.accent }),
+    BAR_FRAME("bar_frame", UiSection.BARS, R.string.skui_role_bar_frame, { it.border }),
+    BAR_ACTIVE_GROUND("bar_active_ground", UiSection.BARS, R.string.skui_role_bar_active_ground, { it.role(SELECTION_GROUND) }),
+    BAR_ACTIVE_INK("bar_active_ink", UiSection.BARS, R.string.skui_role_bar_active_ink, { it.role(SELECTION_INK) }),
+    BAR_FLOAT_GROUND("bar_float_ground", UiSection.BARS, R.string.skui_role_bar_float_ground, { it.menuBg }),
+
+    // ---- tabs and tray (upstream's screens, each with roles of its own) ---------------------------
+    TAB_GROUND("tab_ground", UiSection.TABS, R.string.skui_role_tab_ground, { it.panel }),
+    TAB_TEXT("tab_text", UiSection.TABS, R.string.skui_role_tab_text, { it.text }),
+    TAB_DIM("tab_dim", UiSection.TABS, R.string.skui_role_tab_dim, { it.textDim }),
+    TAB_ICON("tab_icon", UiSection.TABS, R.string.skui_role_tab_icon, { it.accent }),
+    TAB_RULE("tab_rule", UiSection.TABS, R.string.skui_role_tab_rule, { it.border }),
+    TAB_CURRENT_GROUND("tab_current_ground", UiSection.TABS, R.string.skui_role_tab_current_ground, { it.role(SELECTION_GROUND) }),
+    TAB_CURRENT_INK("tab_current_ink", UiSection.TABS, R.string.skui_role_tab_current_ink, { it.role(SELECTION_INK) }),
+
+    // ---- tool menus, panels and the side panel (upstream's screens, each with roles of its own) ---
+    PANEL_GROUND("panel_ground", UiSection.PANELS, R.string.skui_role_panel_ground, { it.menuBg }),
+    PANEL_CARD("panel_card", UiSection.PANELS, R.string.skui_role_panel_card, { it.surface }),
+    PANEL_CARD_FRAME("panel_card_frame", UiSection.PANELS, R.string.skui_role_panel_card_frame, { ColorMath.mix(it.bg, it.accent, 0.70) }),
+    PANEL_RAISED("panel_raised", UiSection.PANELS, R.string.skui_role_panel_raised, { it.surfaceHi }),
+    PANEL_TEXT("panel_text", UiSection.PANELS, R.string.skui_role_panel_text, { it.text }),
+    PANEL_DIM("panel_dim", UiSection.PANELS, R.string.skui_role_panel_dim, { it.textDim }),
+    PANEL_ACCENT("panel_accent", UiSection.PANELS, R.string.skui_role_panel_accent, { it.accent }),
+    PANEL_FRAME("panel_frame", UiSection.PANELS, R.string.skui_role_panel_frame, { it.border }),
+    SIDE_GROUND("side_ground", UiSection.PANELS, R.string.skui_role_side_ground, { it.panel }, R.string.skui_group_side),
+    SIDE_TEXT("side_text", UiSection.PANELS, R.string.skui_role_side_text, { it.text }, R.string.skui_group_side),
+    SIDE_DIM("side_dim", UiSection.PANELS, R.string.skui_role_side_dim, { it.textDim }, R.string.skui_group_side),
+    SIDE_ACCENT("side_accent", UiSection.PANELS, R.string.skui_role_side_accent, { it.accent }, R.string.skui_group_side),
+    SIDE_DIVIDER("side_divider", UiSection.PANELS, R.string.skui_role_side_divider, { it.border }, R.string.skui_group_side),
+
+    // ---- overlays and liquid glass (upstream's screens, each with roles of its own) ---------------
+    OVERLAY_MARK("overlay_mark", UiSection.SHAPE, R.string.skui_role_overlay_mark, { it.accent }, R.string.skui_group_overlays),
+    OVERLAY_HALO("overlay_halo", UiSection.SHAPE, R.string.skui_role_overlay_halo, { it.bg }, R.string.skui_group_overlays),
+    GLASS_TINT("glass_tint", UiSection.SHAPE, R.string.skui_role_glass_tint, { it.surface }, R.string.skui_group_overlays),
+    GLASS_RIM("glass_rim", UiSection.SHAPE, R.string.skui_role_glass_rim, { it.accent }, R.string.skui_group_overlays),
+
     // ---- toasts and tips -----------------------------------------------------------------------
     TOAST_GROUND("toast_ground", UiSection.TOASTS, R.string.skui_role_toast_ground, { it.menuBg }),
     TOAST_FRAME("toast_frame", UiSection.TOASTS, R.string.skui_role_toast_frame, { it.accent }),
@@ -90,6 +148,13 @@ enum class SokkiRole(
         fun of(section: UiSection): List<SokkiRole> = entries.filter { it.section == section }
     }
 }
+
+/**
+ * One of upstream's surfaces. Each reads upstream's `Palette` by field name; the look hands it a
+ * palette of its own, fed from that surface's roles ([SokkiUi.paletteFor]), so the toolbar's
+ * ground and the explorer's are two items although upstream names both the same way.
+ */
+enum class Chrome { LISTS, SETTINGS, BARS, TABS, PANELS, SIDE }
 
 /** The delete red — a colour that carries meaning, so it keeps its settled default. */
 private val DELETE_RED = Rgba(255, 0, 0, 255)
@@ -142,9 +207,13 @@ enum class UiSection(val key: String, @StringRes val title: Int, val kind: Secti
     SWITCHES("switches", R.string.skui_sec_switches, SectionKind.CONTROLS),
     MENUS("menus", R.string.skui_sec_menus, SectionKind.REACH),
     LISTS("lists", R.string.skui_sec_lists, SectionKind.FRAME),
+    SETTINGS("settings_pages", R.string.skui_sec_settings_pages, SectionKind.BASE),
+    BARS("bars", R.string.skui_sec_bars, SectionKind.FRAME),
     NOTE_PAGE("note_page", R.string.skui_sec_note_page, SectionKind.BASE),
+    TABS("tabs", R.string.skui_sec_tabs, SectionKind.FRAME),
     TOASTS("toasts", R.string.skui_sec_toasts, SectionKind.FLASH),
     SHAPE("shape", R.string.skui_sec_shape, SectionKind.FRAME),
+    PANELS("panels", R.string.skui_sec_panels, SectionKind.REACH),
     THIS_PAGE("this_page", R.string.skui_sec_this_page, SectionKind.BASE),
     MAINTENANCE("maintenance", R.string.skui_sec_maintenance, SectionKind.WARNING),
     ;

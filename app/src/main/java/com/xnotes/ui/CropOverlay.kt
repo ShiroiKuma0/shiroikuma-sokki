@@ -106,18 +106,18 @@ fun CropOverlay(host: CropHost) {
                     val t = (part.top * size.height).toFloat()
                     val r = (part.right * size.width).toFloat()
                     val b = (part.bottom * size.height).toFloat()
-                    val dim = Color.Black.copy(alpha = 0.55f)
+                    val dim = SokkiLive.overlayHalo.copy(alpha = 0.55f) // fork: the overlay roles
                     drawRect(dim, Offset.Zero, Size(size.width, t))
                     drawRect(dim, Offset(0f, b), Size(size.width, size.height - b))
                     drawRect(dim, Offset(0f, t), Size(l, b - t))
                     drawRect(dim, Offset(r, t), Size(size.width - r, b - t))
                     val line = 2.dp.toPx()
-                    drawRect(Color.Black.copy(alpha = 0.6f), Offset(l, t), Size(r - l, b - t), style = Stroke(line * 2f))
-                    drawRect(Color.White, Offset(l, t), Size(r - l, b - t), style = Stroke(line))
+                    drawRect(SokkiLive.overlayHalo.copy(alpha = 0.6f), Offset(l, t), Size(r - l, b - t), style = Stroke(line * 2f))
+                    drawRect(SokkiLive.overlayMark, Offset(l, t), Size(r - l, b - t), style = Stroke(line))
                     val knob = 5.dp.toPx()
                     for ((x, y) in listOf(l to t, r to t, l to b, r to b, (l + r) / 2 to t, (l + r) / 2 to b, l to (t + b) / 2, r to (t + b) / 2)) {
-                        drawCircle(Color.Black.copy(alpha = 0.6f), knob + line, Offset(x, y))
-                        drawCircle(Color.White, knob, Offset(x, y))
+                        drawCircle(SokkiLive.overlayHalo.copy(alpha = 0.6f), knob + line, Offset(x, y))
+                        drawCircle(SokkiLive.overlayMark, knob, Offset(x, y))
                     }
                 },
         )

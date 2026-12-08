@@ -248,7 +248,7 @@ private fun PatternCard(p: PagePattern, bg: CanvasBackground, selected: Boolean,
         modifier
             .height(84.dp)
             .clip(shape)
-            .background(if (selected) palette.selectionBackground.toComposeColor() else panelColors().card)
+            .then(if (selected) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier.sokkiPlate(panelColors().card, shape)) // fork: unfilled
             .border(1.5.dp, if (selected) palette.accent.toComposeColor() else Color.Transparent, shape)
             .clickable(role = Role.RadioButton, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,

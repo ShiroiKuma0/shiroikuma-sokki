@@ -674,11 +674,11 @@ private fun BackstageMain(
         Box(Modifier.weight(1f).fillMaxWidth().padding(start = PANE_GUTTER, end = PANE_GUTTER, top = 4.dp, bottom = 12.dp)) {
             when (view) {
                 BackstageView.HOME -> HomePane(editor, calls, createMode, onCreateMode, sidebarOpen, onShowSidebar, link)
-                BackstageView.PREFERENCES -> PreferencesPane(editor, compact, sidebarOpen, onShowSidebar, onBackToHome, onImportCodeTheme, onImportFont, onBackup, onOpenSync)
+                BackstageView.PREFERENCES -> SokkiChrome(com.xnotes.settings.Chrome.SETTINGS) { PreferencesPane(editor, compact, sidebarOpen, onShowSidebar, onBackToHome, onImportCodeTheme, onImportFont, onBackup, onOpenSync) }
                 BackstageView.TRASH -> TrashPane(editor, sidebarOpen, onShowSidebar, onOpenPreferences)
-                BackstageView.SYNC -> SyncPane(editor, sidebarOpen, onShowSidebar, live = !editor.homeCovered)
-                BackstageView.SOKKI_UI -> SokkiUiPane(editor, onImportFont, onClosePage = onBackToHome, onOpenSettings = onOpenPreferences)
-                BackstageView.ABOUT -> AboutPane()
+                BackstageView.SYNC -> SokkiChrome(com.xnotes.settings.Chrome.SETTINGS) { SyncPane(editor, sidebarOpen, onShowSidebar, live = !editor.homeCovered) }
+                BackstageView.SOKKI_UI -> SokkiChrome(null) { SokkiUiPane(editor, onImportFont, onClosePage = onBackToHome, onOpenSettings = onOpenPreferences) }
+                BackstageView.ABOUT -> SokkiChrome(com.xnotes.settings.Chrome.SETTINGS) { AboutPane() }
             }
         }
     }

@@ -76,4 +76,26 @@ class SokkiUiTest {
         assertEquals(2, SokkiUi.fromJson(old).rowPaddingDp)
         assertEquals(4, SokkiUi.fromJson(SokkiUi(rowPaddingDp = 4).toJson()).rowPaddingDp)
     }
+
+    @Test
+    fun `a surface of upstream reads the app's palette until one of its roles is set`() {
+        val ui = SokkiUi()
+        val base = ui.applyTo(com.xnotes.ui.theme.Palette.DEFAULT)
+        for (chrome in Chrome.entries) assertEquals("$chrome", base, ui.paletteFor(chrome, base))
+        val blue = Rgba(0, 0, 255, 255)
+        val bars = ui.withRole(SokkiRole.BAR_GROUND, blue).paletteFor(Chrome.BARS, base)
+        assertEquals(blue, bars.panel)
+        // Only that surface moves: the explorer still stands on the foundation.
+        assertEquals(base, ui.withRole(SokkiRole.BAR_GROUND, blue).paletteFor(Chrome.LISTS, base))
+        assertEquals(base, SokkiUi(enabled = false).withRole(SokkiRole.BAR_GROUND, blue).paletteFor(Chrome.BARS, base))
+    }
+
+    @Test
+    fun `every group of roles is listed in one run within its section`() {
+        for (section in UiSection.entries) {
+            val groups = SokkiRole.of(section).map { it.group }
+            val runs = groups.filterIndexed { i, g -> i == 0 || groups[i - 1] != g }
+            assertEquals("${section.key}: a group is split", runs.size, runs.toSet().size)
+        }
+    }
 }

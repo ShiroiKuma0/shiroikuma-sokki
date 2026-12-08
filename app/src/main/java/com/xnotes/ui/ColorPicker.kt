@@ -204,7 +204,7 @@ private fun EyedropperButton(onClick: () -> Unit) {
             Modifier
                 .size(36.dp)
                 .clip(MaterialTheme.shapes.small)
-                .background(panelColors().card)
+                .sokkiPlate(panelColors().card, MaterialTheme.shapes.small) // fork: unfilled
                 .clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
@@ -274,8 +274,8 @@ private fun SwatchMatrix(current: Rgba, onPick: (Rgba) -> Unit, modifier: Modifi
                 val r = raised.inflate(grow)
                 drawRoundRect(color, r.topLeft, r.size, CornerRadius(5.dp.toPx() + grow))
             }
-            plate(Color.Black.copy(alpha = 0.6f), 3.5.dp.toPx())
-            plate(Color.White, 2.dp.toPx())
+            plate(SokkiLive.overlayHalo.copy(alpha = 0.6f), 3.5.dp.toPx()) // fork: the overlay roles
+            plate(SokkiLive.overlayMark, 2.dp.toPx())
             plate(current.toComposeColor(), 0f)
         }
     }
@@ -382,8 +382,8 @@ private fun SpectrumTab(
 
 /** A round knob filled with the colour it stands on: a white rim, and a dark hairline to hold it on pale colours. */
 private fun DrawScope.drawKnob(at: Offset, radius: Float, rim: Float, fill: Color) {
-    drawCircle(Color.Black.copy(alpha = 0.5f), radius + 1.dp.toPx(), at)
-    drawCircle(Color.White, radius, at)
+    drawCircle(SokkiLive.overlayHalo.copy(alpha = 0.5f), radius + 1.dp.toPx(), at) // fork: the overlay roles
+    drawCircle(SokkiLive.overlayMark, radius, at)
     drawCircle(fill, radius - rim, at)
 }
 

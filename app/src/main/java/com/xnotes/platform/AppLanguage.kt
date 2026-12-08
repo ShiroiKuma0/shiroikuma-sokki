@@ -29,6 +29,22 @@ object AppLanguage {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "") ?: ""
         }
 
+    /** The key the choice travels under in a backup's UI category. */
+    const val BACKUP_KEY = "app_language"
+
+    /** The choice as a backup carries it. */
+    fun forBackup(ctx: Context): String = current(ctx)
+
+    /**
+     * Takes the choice out of a backup. It is stored and handed to the system, which redraws the
+     * app in it from Android 13; before that it is in force from the next start.
+     */
+    fun restore(ctx: Context, tag: String) {
+        if (tag !in TAGS) return
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tag).apply()
+        reassert(ctx)
+    }
+
     /** Switches the app to [tag] and redraws [activity] in it. */
     fun set(activity: Activity, tag: String) {
         if (tag == current(activity)) return

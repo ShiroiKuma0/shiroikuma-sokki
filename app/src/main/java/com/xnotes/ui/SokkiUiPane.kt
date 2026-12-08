@@ -110,6 +110,10 @@ private fun UiSection.icon(): ImageVector = when (this) {
     UiSection.SWITCHES -> SokkiIcons.switch
     UiSection.MENUS -> XnotesIcons.menu
     UiSection.LISTS -> XnotesIcons.list
+    UiSection.SETTINGS -> XnotesIcons.settings
+    UiSection.BARS -> XnotesIcons.toolbarHide
+    UiSection.TABS -> XnotesIcons.tabs
+    UiSection.PANELS -> XnotesIcons.sidebar
     UiSection.NOTE_PAGE -> XnotesIcons.page
     UiSection.TOASTS -> SokkiIcons.toast
     UiSection.SHAPE -> XnotesIcons.shape
@@ -221,6 +225,11 @@ fun SokkiUiPane(
         }
         item(key = "index") {
             ChipIndex(sections, onJump = ::jump, onReorder = { order -> set(ui.copy(sectionOrder = order)) })
+        }
+        // What the app is: under the index and above the first section, folding but not a section.
+        item(key = "about") {
+            val aboutOpen = ABOUT_KEY in ui.sectionsOpen
+            SokkiAboutBlock(aboutOpen) { set(ui.copy(sectionsOpen = if (aboutOpen) ui.sectionsOpen - ABOUT_KEY else ui.sectionsOpen + ABOUT_KEY)) }
         }
 
         sections.forEach { section ->
@@ -385,7 +394,8 @@ fun SokkiUiPane(
                             ColourRows(section, ui, { pickingSlot = it }, { pickingRole = it }, ::set, splitAt = SokkiRole.ICON_CONNECT, splitTitle = stringResource(R.string.skui_menu_icons))
                         }
 
-                        UiSection.DIALOGS, UiSection.LISTS, UiSection.NOTE_PAGE, UiSection.TOASTS ->
+                        UiSection.DIALOGS, UiSection.LISTS, UiSection.NOTE_PAGE, UiSection.TOASTS,
+                        UiSection.SETTINGS, UiSection.BARS, UiSection.TABS, UiSection.PANELS ->
                             ColourRows(section, ui, { pickingSlot = it }, { pickingRole = it }, ::set)
 
                         UiSection.SHAPE -> {
@@ -396,6 +406,7 @@ fun SokkiUiPane(
                             SliderRow(1, XnotesIcons.shape, stringResource(R.string.skui_corner), ui.cornerRadiusDp, cornerLabel(ui.cornerRadiusDp), 0f..32f) {
                                 set(ui.copy(cornerRadiusDp = it))
                             }
+                            ColourRows(section, ui, { pickingSlot = it }, { pickingRole = it }, ::set)
                         }
 
                         UiSection.THIS_PAGE -> {
@@ -855,11 +866,17 @@ private fun ColourRows(
         ) { onPickSlot(slot) }
     }
     var level = 1
+    var group = 0
     SokkiRole.of(section).forEach { r ->
         if (r == splitAt && splitTitle != null) {
             SubHeading(1, splitTitle)
             level = 2
         }
+        if (r.group != 0 && r.group != group) {
+            SubHeading(1, stringResource(r.group))
+            level = 2
+        }
+        group = r.group
         SwatchRow(
             level, stringResource(r.label), null, ui.role(r),
             changed = r.key in ui.roles,

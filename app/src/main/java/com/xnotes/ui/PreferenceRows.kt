@@ -185,10 +185,11 @@ private fun lit(text: String): AnnotatedString {
 
 /** A row's title, the (i) after it, and the line under it that says what it does. */
 @Composable
-internal fun PrefLabel(title: String, desc: String? = null, info: String? = null, enabled: Boolean = true, modifier: Modifier = Modifier) {
+internal fun PrefLabel(title: String, desc: String? = null, info: String? = null, enabled: Boolean = true, modifier: Modifier = Modifier, captionIcon: Boolean = true) {
     val palette = LocalPalette.current
     Column(modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (captionIcon) SokkiCaptionIcon(title, 15.sp) // fork: an icon for every caption
             Text(
                 lit(title),
                 color = (if (enabled) palette.text else palette.disabled).toComposeColor(),
@@ -525,7 +526,7 @@ internal fun PrefNavRow(title: String, desc: String?, icon: ImageVector?, traili
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (icon != null) Icon(icon, null, tint = sokkiIconTint(icon, palette.accent.toComposeColor()), modifier = Modifier.size(22.dp))
-        PrefLabel(title, desc, modifier = Modifier.weight(1f))
+        PrefLabel(title, desc, modifier = Modifier.weight(1f), captionIcon = icon == null)
         trailing?.invoke()
         Icon(XnotesIcons.next, null, tint = palette.textDim.toComposeColor(), modifier = Modifier.size(18.dp))
     }

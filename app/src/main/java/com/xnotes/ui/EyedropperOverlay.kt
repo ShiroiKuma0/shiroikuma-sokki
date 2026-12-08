@@ -111,9 +111,9 @@ fun EyedropperOverlay() {
                         IntOffset(x.roundToInt(), y.roundToInt())
                     }
                     .size(loupe)
-                    .border(3.dp, Color.White, CircleShape)
+                    .border(3.dp, SokkiLive.overlayMark, CircleShape) // fork: the overlay roles
                     .padding(3.dp)
-                    .border(1.dp, Color.Black, CircleShape)
+                    .border(1.dp, SokkiLive.overlayHalo, CircleShape)
                     .background((Eyedropper.sampled ?: Rgba(0, 0, 0, 0)).toComposeColor(), CircleShape),
             )
         }

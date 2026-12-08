@@ -1118,7 +1118,7 @@ private fun EditorScreen(
         }
         Box(modifier = Modifier.fillMaxSize().padding(inner).consumeWindowInsets(contentInsets)) {
             // BASE LAYER: backstage is the root of the stack — always present underneath.
-            com.xnotes.ui.Backstage(
+            com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.LISTS) { com.xnotes.ui.Backstage(
                 editor = editor,
                 view = backstageView,
                 onSelectView = { backstageView = it },
@@ -1165,7 +1165,7 @@ private fun EditorScreen(
                     pendingTemplateKind = kind
                     templateFromImageLauncher.launch(arrayOf("image/*"))
                 },
-            )
+            ) }
 
             // A question Drive sync holds on a note is put as the user leaves that note, never while it is on screen; read alone, so a transfer's steps never recompose the panes.
             val syncAsk = remember { com.xnotes.platform.sync.SyncEngine.state.map { it.ask }.distinctUntilChanged().flowOn(Dispatchers.Default) }
@@ -1279,14 +1279,14 @@ private fun EditorScreen(
                 }
                 Box(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize()) {
-                        if (com.xnotes.ui.stripShown(tabs, editor.tray)) com.xnotes.ui.TabBar(editor, tabBar, onClose = ::closeTabs)
+                        if (com.xnotes.ui.stripShown(tabs, editor.tray)) com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.TABS) { com.xnotes.ui.TabBar(editor, tabBar, onClose = ::closeTabs) }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             CompositionLocalProvider(
                                 com.xnotes.ui.LocalClosePaneLabel provides if (tabs.enabled) R.string.tab_out_of_split else R.string.close_pane,
                             ) { SplitHost(editor, actions) }
                         }
                     }
-                    if (com.xnotes.ui.stripShown(tabs, editor.tray)) com.xnotes.ui.TabDragLayer(editor, tabBar)
+                    if (com.xnotes.ui.stripShown(tabs, editor.tray)) com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.TABS) { com.xnotes.ui.TabDragLayer(editor, tabBar) }
                     if (editor.tray.preferencesOpen) {
                         com.xnotes.ui.PreferencesSheet(
                             editor,
@@ -1854,9 +1854,9 @@ private fun EditorPane(
                 }
             } else {
                 // The format bar runs along the bottom of the resized column, so right over the soft keyboard.
-                val strip: @Composable () -> Unit = { com.xnotes.ui.TextFormatBar(editor) }
+                val strip: @Composable () -> Unit = { com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.BARS) { com.xnotes.ui.TextFormatBar(editor) } }
                 val islands: @Composable BoxScope.() -> Unit = {
-                    ReadingIslands(
+                    com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.BARS) { ReadingIslands(
                         editor,
                         chrome,
                         fullscreen = actions.fullscreen,
@@ -1866,7 +1866,7 @@ private fun EditorPane(
                         onClose = onClose,
                         refocus = { runCatching { focusRequester.requestFocus() } },
                         focused = seat == null || focused,
-                    )
+                    ) }
                 }
                 // Glass in this pane sees the page view through its backdrop.
                 val glassShown = com.xnotes.ui.glass.LocalGlassLook.current.shown
@@ -1880,7 +1880,7 @@ private fun EditorPane(
                 ) {
                 ToolbarAround(bar, onCover = editor::setToolbarCover, onPlace = app::placeToolbar, strip = strip, reading = editor.readOnly, islands = islands, seat = seat, hidden = barAway) { floatingBar ->
                     val panel: @Composable (Modifier) -> Unit = { m ->
-                        com.xnotes.ui.SidePanel(
+                        com.xnotes.ui.SokkiChrome(com.xnotes.settings.Chrome.SIDE) { com.xnotes.ui.SidePanel(
                             editor,
                             onSharePages = { pages, asPdf -> actions.onSharePages(editor, pages, asPdf) },
                             onSavePagesAsPdf = { pages -> actions.onSavePagesAsPdf(editor, pages) },
@@ -1889,7 +1889,7 @@ private fun EditorPane(
                             onImportTemplate = actions.onImportTemplate,
                             onTemplateFromImage = actions.onTemplateFromImage,
                             modifier = m,
-                        )
+                        ) }
                     }
                     val page: @Composable (Modifier) -> Unit = { m ->
                         Box(modifier = m.fillMaxHeight().clipToBounds().endsPageSelection(editor)) {

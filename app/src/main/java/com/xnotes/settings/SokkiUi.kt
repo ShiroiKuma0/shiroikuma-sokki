@@ -147,6 +147,48 @@ data class SokkiUi(
         )
     }
 
+    /**
+     * [base] as one of upstream's surfaces reads it: every field that surface draws from is fed
+     * from a role of its own. Untouched, each role follows the foundation slot it derives from, so
+     * nothing moves until a role is set on the UI page.
+     */
+    fun paletteFor(chrome: Chrome, base: Palette): Palette {
+        if (!enabled) return base
+        fun selection(ground: SokkiRole, ink: SokkiRole) =
+            base.materialColors.copy(primaryContainer = role(ground), onPrimaryContainer = role(ink))
+        return when (chrome) {
+            Chrome.LISTS -> base.copy(
+                bg = role(SokkiRole.LIST_GROUND), text = role(SokkiRole.LIST_TEXT), textDim = role(SokkiRole.LIST_SECOND),
+                accent = role(SokkiRole.LIST_ICON), border = role(SokkiRole.LIST_DIVIDER), surface = role(SokkiRole.LIST_CARD),
+            )
+            Chrome.SETTINGS -> base.copy(
+                bg = role(SokkiRole.SET_GROUND), text = role(SokkiRole.SET_CAPTION), textDim = role(SokkiRole.SET_NOTE),
+                accent = role(SokkiRole.SET_ACCENT), border = role(SokkiRole.SET_FRAME), surface = role(SokkiRole.SET_FIELD),
+            )
+            Chrome.BARS -> base.copy(
+                panel = role(SokkiRole.BAR_GROUND), text = role(SokkiRole.BAR_TEXT), textDim = role(SokkiRole.BAR_ICON),
+                accent = role(SokkiRole.BAR_ACCENT), border = role(SokkiRole.BAR_FRAME),
+                materialColors = selection(SokkiRole.BAR_ACTIVE_GROUND, SokkiRole.BAR_ACTIVE_INK),
+            )
+            Chrome.TABS -> base.copy(
+                panel = role(SokkiRole.TAB_GROUND), text = role(SokkiRole.TAB_TEXT), textDim = role(SokkiRole.TAB_DIM),
+                accent = role(SokkiRole.TAB_ICON), border = role(SokkiRole.TAB_RULE),
+                materialColors = selection(SokkiRole.TAB_CURRENT_GROUND, SokkiRole.TAB_CURRENT_INK),
+            )
+            // Upstream picks a panel's sheet and card by whether these two differ, so they move as one.
+            Chrome.PANELS -> base.copy(
+                bg = role(SokkiRole.PANEL_GROUND), menuBg = role(SokkiRole.PANEL_GROUND),
+                surface = role(SokkiRole.PANEL_CARD), surfaceHi = role(SokkiRole.PANEL_RAISED),
+                text = role(SokkiRole.PANEL_TEXT), textDim = role(SokkiRole.PANEL_DIM),
+                accent = role(SokkiRole.PANEL_ACCENT), border = role(SokkiRole.PANEL_FRAME),
+            )
+            Chrome.SIDE -> base.copy(
+                panel = role(SokkiRole.SIDE_GROUND), text = role(SokkiRole.SIDE_TEXT), textDim = role(SokkiRole.SIDE_DIM),
+                accent = role(SokkiRole.SIDE_ACCENT), border = role(SokkiRole.SIDE_DIVIDER),
+            )
+        }
+    }
+
     fun toJson(): JSONObject = JSONObject()
         .put("enabled", enabled)
         .put("bg", argbHex(bg))

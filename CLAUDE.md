@@ -56,9 +56,11 @@ we use the plain `+NNN` versionName.
 
 `BackstageView.SOKKI_UI` — reached from the sidebar, or by **long-pressing the Preferences cog**.
 Built to the global **black-yellow-theme** skill (applied at 0.9.11+001; what is still open is listed in the skill’s “Done” entry): the “App settings”
-pill, a draggable index of chips, and fifteen folding sections, folded by default — App language ·
-Export / Import · Pen pressure · Foundation · Text · Buttons · Dialogs · Switches and sliders · Menus ·
-Lists · Note page · Toasts and tips · Shape and lines · This page · Maintenance. Order and fold state
+pill, a draggable index of chips, the folding “About this app” block (`ui/SokkiAbout.kt` — not a
+section), and nineteen folding sections, folded by default — App language · Export / Import ·
+Pen pressure · Foundation · Text · Buttons · Dialogs · Switches and sliders · Menus · Lists ·
+Settings pages · Toolbars · Note page · Tabs and tray · Toasts and tips · Shape and lines ·
+Tool menus and panels · This page · Maintenance. Order and fold state
 live in `SokkiUi` (`sectionOrder`, `sectionsOpen`), so they travel in the export.
 
 **The look reaches upstream through one-line hooks, never through rewritten screens** (the mixed
@@ -72,6 +74,10 @@ call site:
 | Switches, text / filled buttons | same-package `Switch`, `TextButton`, `Button`, `FilledTonalButton` in `ui/SokkiWidgets.kt` | they shadow Material’s wherever the file does **not** import Material’s — after a sync, a new upstream `import androidx.compose.material3.Switch` (or `TextButton`, `Button`) in `ui/` must be removed again |
 | Preferences captions | `SectionTitle` / `FieldLabel` / `CheckRow` in `ui/PreferencesPane.kt` | `SokkiCaptionIcon` (table keyed by string resource), `SokkiOnOff` |
 | Filled accent buttons | `Modifier.sokkiFill` / `sokkiFillInk` | a ring instead of a fill |
+| Upstream’s surfaces | `SokkiChrome(Chrome.X) { … }` round the call of each: `bar()` in `ui/ToolbarFrame.kt` (BARS); `TabBar`, `TabDragLayer`, `TextFormatBar`, `ReadingIslands`, `SidePanel`, `Backstage` in `EditorActivity.kt` (TABS, BARS, SIDE, LISTS); `PreferencesPane` / `AboutPane` in `ui/Backstage.kt` and `ui/PreferencesSheet.kt` (SETTINGS); the `DropdownMenu` of `ToolMenu`, `SettingsButton` and the tray’s `Popover` (PANELS, `opening = true`) | upstream keeps reading `LocalPalette` and finds the palette built from that surface’s own roles (`SokkiUi.paletteFor`); a menu or dialog opened from a surface returns to the app’s palette (`sokkiMenuLocals` in `DropdownMenu`, `SokkiChrome(null)` in `DialogSheet`) |
+| Panel cards, tiles, plates | `Modifier.sokkiCard` / `sokkiPlate` / `sokkiNavRow` in `ui/SettingsPanel.kt`, `ui/ToolMenu.kt`, `ui/TrayBar.kt`, `ui/ColorPicker.kt`, `ui/ExplorerChrome.kt`, the two settings panels | outlined instead of filled |
+| Menu toggle rows | `SokkiToggleMenuItem` in `ui/TrayBar.kt` | a plain row with the outlined switch |
+| Overlays and liquid glass | `SokkiLive.overlayMark` / `overlayHalo`, `SokkiLive.role(GLASS_TINT / GLASS_RIM, …)` in the crop, eyedropper and colour-picker overlays and `ui/glass/` (the shader has a `rimColor` uniform of ours) | roles instead of white and black |
 
 Every hook is gated by `sokkiLook()` — with the page’s master switch off, upstream’s widget is drawn.
 

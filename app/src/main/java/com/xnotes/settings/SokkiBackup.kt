@@ -117,6 +117,8 @@ object SokkiBackup {
                     else -> {
                         val o = JSONObject()
                         for (k in cat.keys) if (settingsJson.has(k)) o.put(k, settingsJson.get(k))
+                        // The app's language is chosen on the UI page, so it travels with it.
+                        if (cat == Cat.UI) o.put(com.xnotes.platform.AppLanguage.BACKUP_KEY, com.xnotes.platform.AppLanguage.forBackup(context))
                         zip.putNextEntry(ZipEntry("${cat.id}.json"))
                         zip.write(o.toString(2).toByteArray())
                         zip.closeEntry()
@@ -186,6 +188,9 @@ object SokkiBackup {
                         val cat = Cat.byId(name.removeSuffix(".json")) ?: run { e = zip.nextEntry; return@use }
                         val o = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
                         for (k in cat.keys) if (o.has(k)) merged.put(k, o.get(k))
+                        if (cat == Cat.UI && o.has(com.xnotes.platform.AppLanguage.BACKUP_KEY)) {
+                            com.xnotes.platform.AppLanguage.restore(context, o.optString(com.xnotes.platform.AppLanguage.BACKUP_KEY, ""))
+                        }
                         found += cat
                     }
                 }

@@ -163,7 +163,7 @@ private fun DialogSheet(width: Dp, gap: Dp, content: @Composable ColumnScope.() 
                 .border(sokkiDialogBorder(), shape) // fork: the dialog roles of the UI page
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(gap),
-            content = content,
+            content = { SokkiChrome(null) { content() } }, // fork: a dialog is not part of the surface it opens from
         )
     }
 }
