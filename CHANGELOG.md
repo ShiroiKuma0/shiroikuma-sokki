@@ -3,6 +3,14 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
+## 0.9.13+003 — 2026-12-08
+
+Built on upstream **v0.9.13** (`versionCode` 74).
+
+- **A long press on the explorer's two header icons opens the 白い熊 速記 UI page** — the view-options
+  icon (sliders) and the “⋮” icon at the top right of the file explorer, beside the sidebar's
+  menu button and the Preferences cog, which already did. A tap still opens their menus.
+
 ## 0.9.13+002 — 2026-12-08
 
 Built on upstream **v0.9.13** (`versionCode` 74), as 0.9.13+002 — rebased from v0.9.11 through
