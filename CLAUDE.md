@@ -8,14 +8,10 @@ side-by-side with upstream.
 This repo (`ShiroiKuma0/shiroikuma-sokki`) is a real GitHub fork of `shardulvs/xnotes-android`. We
 track upstream **release tags** on `master` and layer our customizations on `custom`.
 
-## Read this first
+Sync, commit and release are the global skills “up”, “c”, “p”, with the sheet
+`~/.claude/skills/up/repos/shiroikuma-sokki.md`.
 
-Before any work, read **`.claude/skills/build-apk/SKILL.md`** (canonical build + delivery) and
-**`.claude/skills/upstream-new-version/SKILL.md`** (upstream sync + rebase, with the mandatory
-proceed-gated upstream-changes table). Publishing a release uses the **global** `/publish-version`
-skill — this repo has no local copy.
-
-## Fork workflow — READ THIS FIRST
+## Fork workflow
 
 ### Git remotes & branches
 
@@ -26,7 +22,7 @@ skill — this repo has no local copy.
 - `custom` — all our work, and the GitHub default branch so the repo page lands on the fork.
 
 **Upstream tracking: release TAGS, not the branch tip** (白い熊, 2026-08-04). xnotes tags every
-release (`v0.8.10`, `v0.8.9`, …) and bumps its `versionCode` with each one, while `master` keeps
+release (`v0.9.13`, `v0.9.12`, …) and bumps its `versionCode` with each one, while `master` keeps
 moving in between at ~130 commits/month. Basing on tags means every base is a state upstream itself
 called finished, and the upstream version literal really moves on each sync. So a sync happens when
 a **new tag** appears, not when commits land on `upstream/master`. Because the base version
@@ -42,7 +38,7 @@ we use the plain `+NNN` versionName.
 | App label | `白い熊 速記` | `app_name` in `app/src/main/res/values/strings.xml` |
 | App icon | black-yellow traced line-art (yellow `#FFFF00` on black) | `mipmap-anydpi-v26/ic_launcher*.xml`, `drawable/ic_launcher_sk_foreground.xml`, `mipmap-*/ic_launcher*.png` |
 | Launch loader | our traced X animating on black, 24 frames | `drawable/xnotes_loader.xml`, `drawable-nodpi/xnotes_frame_*.png` |
-| Version tail | `versionName = "<upstream>+NNN"`, `versionCode = <upstream code>*10000+N` | `app/build.gradle.kts` fork blocks |
+| Version tail | `versionName = "<upstream>+NNN"`, `versionCode = FORK_VERSION_CODE` | `app/build.gradle.kts` fork blocks, `gradle.properties` |
 | ABI | `arm64-v8a` only (upstream ships three) | `app/build.gradle.kts` → the second `ndk { }` block |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-sokki.jks` (alias `sokki`) | `app/build.gradle.kts` (upstream's own signing block reads it) |
 | De-branding | our name + our GitHub links everywhere user-visible | `values/strings.xml`, `ui/AboutPane.kt`, `ui/Backstage.kt` |
@@ -131,27 +127,23 @@ against us, killed mid-write. The token lives in its own prefs file and is in **
 
 **We stay SAF-only.** The app advertises needing no broad storage permission, so `MANAGE_EXTERNAL_STORAGE`
 is deliberately not declared: an automation `path` override is honoured only if all-files access
-happens to be held, else the configured SAF folder is used, else `ERROR:no-storage-access` — which
+happens to be held, else the configured SAF directory is used, else `ERROR:no-storage-access` — which
 is the fallback the contract itself specifies.
 
 ### Versioning & APK naming
 
-- The upstream base lives in `app/build.gradle.kts` as upstream's own `versionCode = 47` /
-  `versionName = "0.8.10"` literals inside `defaultConfig`. Our fork lines sit **immediately after**
-  them and multiply/append, so a rebase brings the new base in automatically. **Never hand-edit
-  those two literals.**
-- `BUILD_NUMBER` (in `gradle.properties`) is our per-build `N`:
-  `versionName = "<upstream name>+<N zero-padded to 3>"` (e.g. `0.8.10+001`),
-  `versionCode = <upstream code> * 10000 + N` (plain integer, e.g. `470001`).
-  The `buildFork` task bumps `BUILD_NUMBER` after every successful build; `/upstream-new-version`
-  resets it to `1` on every sync, so `+N` always reads as "our Nth build on this upstream base".
+- The upstream base lives in `app/build.gradle.kts` as upstream's own `versionCode` /
+  `versionName` literals inside `defaultConfig`. Our fork lines sit **immediately after** them,
+  so a rebase brings the new base in automatically. **Never hand-edit those two literals.**
+- `gradle.properties` holds `BUILD_NUMBER` (the `N` of `versionName = "<upstream name>+NNN"`) and
+  `FORK_VERSION_CODE` (the plain `versionCode`), both for the NEXT build; `buildFork` raises both.
 - APK: `shiroikuma-sokki_<versionName>_arm64-v8a.apk`, copied to `~/tmp/`. The suffix is honest
   here — the app has native code and we ship arm64 only.
 
 ### Build commands
 
 ```bash
-# Our build: signed release → ~/tmp + bump BUILD_NUMBER (use this)
+# Our build: signed release → ~/tmp + raise BUILD_NUMBER and FORK_VERSION_CODE (use this)
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=/home/shiroikuma/android-sdk ./gradlew buildFork < /dev/null
 # Release APK only (no copy / no bump)
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=/home/shiroikuma/android-sdk ./gradlew :app:assembleRelease
@@ -211,10 +203,7 @@ every `github.com/shardulvs` link.
 
 - **Build proactively** after any coherent code change — never ask "shall I build?" — and deliver via
   the global `/after-build` skill. Delivery goes to exactly ONE target.
-- **Never commit/push unprompted.** Wait for 白い熊's explicit "Push". `custom` is rebased on every
-  upstream sync, so it pushes with `git push --force-with-lease origin custom`.
-- **`/upstream-new-version` must show the proceed-gated upstream-changes table before rebasing.**
-  This is a standing requirement, not a nicety — see the skill.
+- **Never commit/push unprompted.**
 - **Never rename the `com.xnotes` namespace**, and never change the `.xnote` format identifier.
   Renaming would make every rebase a mass-conflict; changing the format would orphan existing notes.
 - `keystore.properties`, `*.jks` and `local.properties` are gitignored — never commit them.
