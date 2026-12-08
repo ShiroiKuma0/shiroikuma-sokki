@@ -3,6 +3,7 @@ package com.xnotes.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -224,10 +225,20 @@ internal fun LayoutSwitcher(layouts: List<ExplorerLayout>, current: ExplorerLayo
 
 /** A plain icon button in the explorer's header and bars, named by a tooltip. */
 @Composable
-internal fun ExplorerIcon(icon: ImageVector, desc: String, tint: Color? = null, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun ExplorerIcon(icon: ImageVector, desc: String, tint: Color? = null, enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Tooltip(desc) {
-        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
+        // 白い熊 速記: a long press opens the UI page, which Material's IconButton cannot carry.
+        if (onLongClick != null) Box(
+            Modifier.size(40.dp).clip(CircleShape).combinedClickable(enabled = enabled, role = Role.Button, onLongClick = onLongClick, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon, desc,
+                tint = (tint ?: palette.text.toComposeColor()).copy(alpha = if (enabled) 1f else 0.35f),
+                modifier = Modifier.size(20.dp),
+            )
+        } else IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
             Icon(
                 icon, desc,
                 tint = (tint ?: palette.text.toComposeColor()).copy(alpha = if (enabled) 1f else 0.35f),
