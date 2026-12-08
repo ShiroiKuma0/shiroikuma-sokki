@@ -15,9 +15,12 @@ val keystoreProperties = Properties().apply {
     if (hasReleaseSigning) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
-// Fork: our per-build counter, bumped by `buildFork` after every successful build and reset to 1
-// on every upstream sync — so "+N" always reads as "our Nth build on this upstream base".
-val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 1
+// Fork: our per-build counter, raised by `buildFork` after every successful build and started
+// again at 0 on every new upstream tag — so "+N" reads as "our Nth build on this upstream base".
+val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 0
+// Fork: the versionCode, a plain number raised by one per build — never reset, never computed.
+val forkPlainVersionCode = (project.findProperty("FORK_VERSION_CODE") as String?)?.trim()?.toIntOrNull()
+    ?: throw GradleException("FORK_VERSION_CODE missing from gradle.properties")
 
 // Assigned inside defaultConfig below, consumed by `archivesName` / `buildFork` at the end.
 var forkVersionName = ""
@@ -49,11 +52,9 @@ android {
         // --- fork version tail (shiroikuma-sokki) -----------------------------------------
         // Upstream's two version literals above are never hand-edited: a rebase brings the new
         // base in by itself and these lines transform whatever they happen to say.
-        //   versionName = "<upstream>+NNN"      e.g. 0.8.10+001
-        //   versionCode = <upstream> * 10000 + N  e.g. 470001
-        // The multiplier keeps upgrades monotonic across upstream bumps (47 -> 48 lifts every
-        // code in the new line above every code in the old one).
-        forkVersionCode = versionCode!! * 10000 + forkBuildNumber
+        //   versionName = "<upstream>+NNN"   e.g. 0.9.13+004
+        //   versionCode = FORK_VERSION_CODE  (gradle.properties; one higher with every build)
+        forkVersionCode = forkPlainVersionCode
         forkVersionName = "$versionName+${forkBuildNumber.toString().padStart(3, '0')}"
         versionCode = forkVersionCode
         versionName = forkVersionName
@@ -182,10 +183,11 @@ dependencies {
 }
 
 // Fork: the one build entry point. Assembles the signed release, copies the APK to ~/tmp under the
-// family naming convention, and bumps BUILD_NUMBER so the next build takes a fresh, unused +N.
+// family naming convention (never over an existing file), and raises BUILD_NUMBER and
+// FORK_VERSION_CODE so the next build takes a fresh, unused +N and code.
 tasks.register("buildFork") {
     group = "build"
-    description = "Build the signed release APK, copy it to ~/tmp, and bump BUILD_NUMBER."
+    description = "Build the signed release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE."
     dependsOn("assembleRelease")
 
     // Configuration-cache-safe: capture every project-derived value HERE, at configuration time.
@@ -196,6 +198,7 @@ tasks.register("buildFork") {
     val userHome = providers.systemProperty("user.home")
     val propsFile = rootProject.file("gradle.properties")
     val currentBuildNumber = forkBuildNumber
+    val currentVersionCode = forkPlainVersionCode
 
     doLast {
         val outputDir = releaseApkDir.get().asFile
@@ -205,18 +208,22 @@ tasks.register("buildFork") {
         val apk = outputDir.listFiles { _, name -> name.endsWith(".apk") }?.firstOrNull()
             ?: throw GradleException("No APK found in $outputDir")
         val targetFile = File(targetDir, apkName)
-        apk.copyTo(targetFile, overwrite = true)
+        // Never overwrite an earlier build: every build takes a fresh number.
+        if (targetFile.exists()) throw GradleException("$targetFile exists already — refusing to overwrite it")
+        apk.copyTo(targetFile, overwrite = false)
         println("[1;36m>>> ${targetFile.absolutePath}[0m")
         println("[1;36m>>> versionCode $builtVersionCode[0m")
 
-        // Auto-increment BUILD_NUMBER so the next build cannot reuse this one's name.
+        // Raise BUILD_NUMBER and FORK_VERSION_CODE so the next build cannot reuse this one's name
+        // or code.
         val nextBuildNumber = currentBuildNumber + 1
+        val nextVersionCode = currentVersionCode + 1
         propsFile.writeText(
-            propsFile.readText().replace(
-                "BUILD_NUMBER=$currentBuildNumber",
-                "BUILD_NUMBER=$nextBuildNumber",
-            ),
+            propsFile.readText()
+                .replace("BUILD_NUMBER=$currentBuildNumber", "BUILD_NUMBER=$nextBuildNumber")
+                .replace("FORK_VERSION_CODE=$currentVersionCode", "FORK_VERSION_CODE=$nextVersionCode"),
         )
+        println(">>> FORK_VERSION_CODE raised to $nextVersionCode")
         println("[1;36m>>> BUILD_NUMBER bumped to $nextBuildNumber[0m")
     }
 }
