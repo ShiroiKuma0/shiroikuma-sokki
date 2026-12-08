@@ -3,6 +3,65 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
+## 0.9.13+002 — 2026-12-08
+
+Built on upstream **v0.9.13** (`versionCode` 74), as 0.9.13+002 — rebased from v0.9.11 through
+v0.9.12. Brings upstream's tabs, the tray with its clock, battery and timers, in-window menus, the
+experimental liquid glass, the Preferences sheet and search in the toolbar.
+
+### A colour for every surface
+
+- **Upstream's screens no longer share the eleven foundation colours.** Toolbars, the tab strip and
+  tray, the explorer, Preferences and About, tool menus and panels, and the side panel each read
+  ground, text, icon, accent and frame colours of their own — 44 new item colours, 87 in all. An
+  untouched one follows the foundation colour it derives from, so nothing changes until it is set.
+- **Four new sections on the UI page** hold them: *Settings pages*, *Toolbars*, *Tabs and tray*,
+  *Tool menus and panels* — nineteen sections now. Groups inside a section (*Side panel*,
+  *Overlays and liquid glass*) have a sub-heading.
+- A menu or a dialog opened from one of these surfaces keeps the menu and dialog colours.
+
+### The black-yellow look on what upstream added
+
+- **Tray:** Start, Pause, Resume, Skip and “+1 min” are outlined pills, the main one 3 dp and bold;
+  reset and stepper buttons are unfilled; the rows of the “+” menu and “Show battery” are plain
+  rows with the outlined switch instead of a check mark.
+- **Tabs:** the label shown while a tab is dragged to a drop target is a ring, not a filled plate.
+- **In-window menus** take their frame from the UI page.
+- **Tool menus and settings panels:** cards are outlined groups; filled tiles, round buttons and
+  steppers are unfilled with a thin frame; a row that opens a further page is an outlined pill.
+- **Overlays:** the crop frame and handles, the eyedropper ring, the knobs of the colour wheel, the
+  selection mark on a thumbnail and the shade behind the Preferences sheet take two settable
+  colours — by default the accent on a halo of the ground — instead of white on black.
+- **Liquid glass** is tinted from two settable colours, its rim light included (the shader has a
+  rim colour of its own).
+- **Icons:** the new menu rows — close others, close to the right, separate, hide toolbar, the
+  timers — are coloured by what they do.
+- **Preferences:** every caption has an icon again, the new ones (keep screen on, scroll momentum,
+  tabs, liquid glass, imported PDFs, memory limits) and, for the first time, the on / off rows.
+
+### About this app
+
+- A folding block under the chip index of the UI page: package, version, version code, upstream
+  version, build type, first and latest installation, running since, author, origin and licence,
+  selectable, and a pill to the source code.
+
+### Backup and automation
+
+- **The app language travels in the backup**, in the UI category, and is restored with it.
+- The settings export is named `sokki-settings-….zip`.
+- The 保存復元 service's notification texts follow the app's language.
+
+### Language
+
+- **Japanese for everything upstream added in 0.9.12 and 0.9.13** — 76 strings — and for all 67
+  strings the fork adds here. 1,479 strings, every one in both languages.
+
+### Carried onto the new base
+
+- A shape snapped from a held pen stroke takes its width through the measured pressure band.
+- Hold-to-shape stays off for the brush and the 速記 pen.
+- The toolbar hint for the new search item; “Show in directory” wording.
+
 ## 0.9.11+001 — 2026-11-29
 
 Built on upstream **v0.9.11** (`versionCode` 72), as 0.9.11+001 — rebased from v0.9.4 through
