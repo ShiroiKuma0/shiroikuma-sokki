@@ -1791,7 +1791,7 @@ private fun ExplorerSection(
                     Spacer(Modifier.width(4.dp))
                     var optionsOpen by remember { mutableStateOf(false) }
                     Box(Modifier.floatingBacking(liftNow, CircleShape, floatFill, floatEdge)) {
-                        ExplorerIcon(XnotesIcons.sliders, stringResource(R.string.view_options)) { optionsOpen = true }
+                        ExplorerIcon(XnotesIcons.sliders, stringResource(R.string.view_options), onLongClick = openSokkiUi) { optionsOpen = true }
                         if (optionsOpen) {
                             ViewOptionsMenu(
                                 view = view.copy(layout = layout),
@@ -1808,7 +1808,7 @@ private fun ExplorerSection(
                     Spacer(Modifier.width(4.dp))
                     var moreOpen by remember { mutableStateOf(false) }
                     Box(Modifier.floatingBacking(liftNow, CircleShape, floatFill, floatEdge)) {
-                        ExplorerIcon(XnotesIcons.more, stringResource(R.string.more)) { moreOpen = true }
+                        ExplorerIcon(XnotesIcons.more, stringResource(R.string.more), onLongClick = openSokkiUi) { moreOpen = true }
                         DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                             NewItemMenuItems({ moreOpen = false }, onCreateMode, calls.importPdf)
                             MenuDivider()
