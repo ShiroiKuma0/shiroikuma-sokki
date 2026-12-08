@@ -3,6 +3,16 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
+## Unreleased
+
+### 白い熊 速記
+
+- **The version code is now a plain number that rises by one with every build** (`740004` for
+  0.9.13+004), no longer computed from upstream's code; the build counter starts again at `+000`
+  on each new upstream version. Phone updates stay upgrades as before.
+- A build never overwrites an APK of the same name; it stops instead.
+- This changelog is now `CHANGELOG-shiroikuma.md`.
+
 ## 0.9.13+003 — 2026-12-08
 
 Built on upstream **v0.9.13** (`versionCode` 74).
