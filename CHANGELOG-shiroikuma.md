@@ -3,7 +3,7 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
-## Unreleased
+## 0.9.13+004 — 2026-12-08
 
 ### 白い熊 速記
 
@@ -12,6 +12,13 @@ Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that up
   on each new upstream version. Phone updates stay upgrades as before.
 - A build never overwrites an APK of the same name; it stops instead.
 - This changelog is now `CHANGELOG-shiroikuma.md`.
+- Housekeeping in the repository: empty stray dotfiles that had been committed by mistake are
+  removed, and the repository's own build and sync instructions are retired in favour of the
+  shared ones. Nothing in the app changes.
+
+### Upstream xnotes v0.9.13
+
+- No new upstream changes — still built on **v0.9.13** (`versionCode` 74).
 
 ## 0.9.13+003 — 2026-12-08
 
