@@ -3,7 +3,7 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
-## Unreleased
+## 0.9.14+000 — 2026-12-20
 
 ### 白い熊 速記
 
