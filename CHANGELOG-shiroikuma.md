@@ -3,6 +3,38 @@
 All notable fork changes on top of upstream [xnotes](https://github.com/shardulvs/xnotes-android).
 Versions read `<upstream version>+NNN`, where `NNN` counts our builds on that upstream base.
 
+## Unreleased
+
+### 白い熊 速記
+
+- **Rebased onto upstream v0.9.14** (`versionCode` 75); the build counter starts again at `+000`.
+- The black-yellow look is carried onto upstream's new Preferences pages: every group caption and
+  row title has its role-coloured icon, the category and navigation icons are coloured by what
+  they do, the page's text buttons (“Reset this page”, “Reset everything”) are outlined pills, and
+  its switches are our outlined switch.
+- The new Sync page takes the Preferences surface roles, its icons have roles of their own
+  (pull and download bring in, push sends away, a conflict stops), and a long press on its sidebar
+  button opens the 白い熊 速記 UI page, as on every other page.
+- A version of a note that sync does not keep goes to our Trash in internal storage, like every
+  other deleted item, not into a hidden directory beside the notes.
+- Every new upstream string has its Japanese translation; the ones that named xnotes name
+  白い熊 速記, and “folder” reads “directory” throughout. The Drive directory itself keeps
+  upstream's name, `xnotes`, so that devices running either app share it.
+
+### Upstream xnotes v0.9.14
+
+- Google Drive sync
+  - Automatic, or manual only
+  - Notes only on Drive download when opened
+  - Choose what not to sync
+  - A note changed on two devices is never overwritten
+- Preferences in categories, with search
+- Finer ink widths for thin pens
+- Fix the eraser not switching back after some tools
+- Fix the scrollbar grabbing touches along the whole edge
+- Fix pulling the status bar down dragging a tab into split view
+- Fix arrow keys and shortcuts stopping after switching tabs or apps
+
 ## 0.9.13+004 — 2026-12-08
 
 ### 白い熊 速記

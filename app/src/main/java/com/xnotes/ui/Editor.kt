@@ -11424,10 +11424,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val root = browseRoot ?: return@runCatching false
         val tree = android.net.Uri.parse(root)
         val resolver = appContext.contentResolver
-        val trash = trashDir(root, create = true) ?: return@runCatching false
+        // Fork: Trash lives in internal storage (AppStorageDocumentsProvider), not in the notes' sidecar.
         val now = System.currentTimeMillis()
         val wrapper = android.provider.DocumentsContract.createDocument(
-            resolver, android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, trash),
+            resolver, android.provider.DocumentsContract.buildDocumentUriUsingTree(trashTree, trashRoot),
             android.provider.DocumentsContract.Document.MIME_TYPE_DIR, "$now-${java.util.UUID.randomUUID().toString().take(6)}",
         ) ?: return@runCatching false
         val info = org.json.JSONObject()
@@ -11436,7 +11436,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             .put("path", org.json.JSONArray(folder))
             .put("deleted", java.time.Instant.ofEpochMilli(now).toString())
         val mime = if (DocumentKind.ofName(name) == DocumentKind.PDF) PDF_MIME else "application/octet-stream"
-        val made = if (writeSidecarJson(tree, android.provider.DocumentsContract.getDocumentId(wrapper), TRASH_INFO, info)) {
+        val made = if (writeSidecarJson(trashTree, android.provider.DocumentsContract.getDocumentId(wrapper), TRASH_INFO, info)) {
             android.provider.DocumentsContract.createDocument(resolver, wrapper, mime, name)
         } else null
         val copied = made != null && com.xnotes.core.util.copyOver(file, copyBuffer) { resolver.openOutputStream(made, "wt") }

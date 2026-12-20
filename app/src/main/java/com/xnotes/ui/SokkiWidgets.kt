@@ -161,6 +161,11 @@ private val ICON_ROLES: IdentityHashMap<ImageVector, IconRole> by lazy {
                 .forEach { put(it, IconRole.BLOCK) }
             // starts something that then runs by itself
             listOf(hourglass, pomodoro, stopwatch).forEach { put(it, IconRole.CONNECT) }
+            // 0.9.14 Drive sync: what comes down brings in, what goes up sends away, a clash stops
+            listOf(pull, fetch, fromDrive).forEach { put(it, IconRole.CONNECT) }
+            listOf(push, sync, cloud).forEach { put(it, IconRole.SHARE) }
+            listOf(conflict, alert, exclaim).forEach { put(it, IconRole.BLOCK) }
+            listOf(textCode, filePlus).forEach { put(it, IconRole.MESSAGE) }
             put(trash, IconRole.DELETE)
         }
     }
@@ -575,37 +580,39 @@ internal fun sokkiFabElevation(): FloatingActionButtonElevation =
 private val CAPTION_ICONS: Map<Int, ImageVector> by lazy {
     with(XnotesIcons) {
         mapOf(
-            R.string.pref_general to settings, R.string.pref_input to edit, R.string.pref_new_notes to file,
-            R.string.pref_page to page, R.string.pref_home_explorer to home, R.string.pref_pdf_export to pdfFile,
-            R.string.pref_performance to autoscroll, R.string.pref_code_highlighting to text,
-            R.string.pref_fonts to fontFace, R.string.pref_toolbar to sliders, R.string.pref_backup to save,
-            R.string.pref_ui_theme to palette, R.string.material_tone to contrast, R.string.material_style to palette,
-            R.string.material_contrast to contrast, R.string.pref_corners to shape,
-            R.string.pref_start_fullscreen to fullscreen, R.string.pref_finger_draws to edit,
-            R.string.pref_zoom_lock_pan to lock, R.string.pref_detect_shapes to shape,
-            R.string.pref_pen_button_1 to eraser, R.string.pref_pen_button_hover to eraser,
+            // 0.9.14: the category pages' group captions
+            R.string.pref_backup to save, R.string.pref_code to textCode, R.string.pref_drawing to edit,
+            R.string.pref_files to file, R.string.pref_fonts to fontFace, R.string.pref_keys to tune,
+            R.string.pref_on_this_device to thisDevice, R.string.pref_page to page, R.string.pref_pages to pages,
+            R.string.pref_pen to stylus, R.string.pref_shape to shape, R.string.pref_status to info,
+            R.string.pref_taps to touch, R.string.pref_tools to sliders, R.string.pref_trash_pdfs to trash,
+            R.string.title_zoom_limits to zoomIn,
+            // the rows
+            R.string.pref_theme to theme, R.string.material_style to palette, R.string.material_surface_colour to palette,
+            R.string.material_system_colours to palette, R.string.pref_corners to shape, R.string.pref_glass to contrast,
+            R.string.pref_note_toolbar to toolbarPrefs, R.string.pref_canvas_toolbar to toolbarPrefs,
+            R.string.pref_toolbar_style to sliders, R.string.pref_toolbar_position to sidebar,
+            R.string.pref_toolbar_size to zoomIn, R.string.pref_toolbar_colours to palette,
+            R.string.pref_draw_finger to edit, R.string.pref_hover to stylus, R.string.pref_snap_shapes to shape,
+            R.string.pref_stylus_double_tap to stylus, R.string.pref_zoom_lock_pan to lock,
             R.string.pref_two_finger_tap to undo, R.string.pref_three_finger_tap to redo,
-            R.string.pref_stylus_double_tap to edit, R.string.pref_pen_button_2 to eraser,
-            R.string.pref_volume_keys_turn_pages to pages,
-            R.string.pref_filename_template to file, R.string.pref_default_page_size to pageSize,
+            R.string.pref_four_finger_tap to tabs, R.string.pref_volume_keys_turn_pages to pages,
+            R.string.pref_start_fullscreen to fullscreen, R.string.pref_keep_screen_on_title to eye,
+            R.string.pref_scroll_momentum to autoscroll, R.string.pref_open_in_tabs to tabs,
             R.string.pref_orientation to rotateRight, R.string.pref_hide_page_borders to eyeOff,
-            R.string.pref_side_margin_px to margins, R.string.pref_page_colour to palette,
-            R.string.pref_page_colour_follows_theme to palette, R.string.pref_default_layout to layoutGrid,
-            R.string.pref_switcher_layouts to gallery, R.string.pref_sidebar_sections to sidebar,
-            R.string.pref_home_opens_to to home, R.string.pref_dates to clock, R.string.pref_tapping_file to file,
-            R.string.pref_keep_deleted to trash, R.string.pref_colour_names to palette,
-            R.string.pref_per_folder_views to folder, R.string.pref_show_folder_counts to folder,
-            R.string.pref_show_extensions to file, R.string.pref_pdf_heading_bookmarks to bookmark,
-            R.string.pref_disable_front_buffering to autoscroll, R.string.pref_default_code_language to text,
-            R.string.pref_code_theme to palette, R.string.pref_toolbar_style to sliders,
-            R.string.pref_toolbar_position to sidebar, R.string.pref_toolbar_size to zoomIn,
-            // 0.9.12–0.9.13
-            R.string.pref_keep_screen_on to eye, R.string.pref_scroll_momentum to autoscroll,
-            R.string.pref_open_in_tabs to tabs, R.string.pref_four_finger_tap to tabs,
-            R.string.pref_liquid_glass to contrast, R.string.pref_glass_intensity to contrast,
-            R.string.pref_import_pdfs to importDoc, R.string.pref_toolbar_colours_n to palette,
-            R.string.pref_cache_memory_auto to layers, R.string.pref_cache_memory_mb to layers,
-            R.string.pref_tab_memory_auto to tabs, R.string.pref_tab_memory_mb to tabs,
+            R.string.pref_page_size to pageSize, R.string.pref_page_colour to palette,
+            R.string.pref_filename to file, R.string.pref_pdf_heading_bookmarks to bookmark,
+            R.string.pref_default_code_language to textCode, R.string.pref_code_theme to palette,
+            R.string.markdown_shortcuts to text, R.string.slash_commands to text, R.string.pref_import_font to fontFace,
+            R.string.pref_home_opens_to to home, R.string.pref_tapping_file to file, R.string.pref_import_pdfs to importDoc,
+            R.string.pref_keep_deleted to trash, R.string.pref_colour_names to palette, R.string.name_a_colour to palette,
+            R.string.pref_show_folder_counts to folder, R.string.pref_show_extensions_title to file,
+            R.string.pref_dates to clock, R.string.pref_switcher_layouts to gallery, R.string.pref_sidebar_sections to sidebar,
+            R.string.pref_export_settings to exportDoc, R.string.pref_import_settings to importDoc,
+            R.string.pref_reset_this_page to restore, R.string.pref_reset_everything_row to restore,
+            R.string.pref_cache_memory to layers, R.string.pref_tab_memory to tabs, R.string.pref_front_buffering to autoscroll,
+            R.string.sync_account to cloud, R.string.sync_download_label to download, R.string.sync_interval to clock,
+            R.string.sync_wifi_only to wifi, R.string.pref_drive_folder to folder,
         )
     }
 }
