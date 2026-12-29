@@ -11,6 +11,7 @@ Writes, into app/src/main/res:
   drawable/ic_launcher_sk_foreground.xml   the traced 速, #FFFF00
   drawable/ic_launcher_sk_monochrome.xml   the same outline, for Material You themed icons
   drawable-nodpi/xnotes_frame_NN.png       24 launch-animation frames, 540 px
+and tools/icon/sokki-icon.png, the icon as the README shows it.
 
 The outline is real geometry, not a stroke drawn over a black fill: the glyph is dilated by
 SWELL and by SWELL + LINE with skia-pathops, and the ring is their difference. That keeps the
@@ -282,7 +283,29 @@ def emit_loader(r):
         print("contact strip:", strip)
 
 
+def emit_readme_icon(r, px=512):
+    """The icon as the README shows it: the whole layer on a black rounded square."""
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, px, px)
+    ctx = cairo.Context(surf)
+    rad = px * 0.22
+    ctx.new_sub_path()
+    ctx.arc(px - rad, rad, rad, -math.pi / 2, 0)
+    ctx.arc(px - rad, px - rad, rad, 0, math.pi / 2)
+    ctx.arc(rad, px - rad, rad, math.pi / 2, math.pi)
+    ctx.arc(rad, rad, rad, math.pi, 1.5 * math.pi)
+    ctx.close_path()
+    ctx.set_source_rgb(0, 0, 0)
+    ctx.fill()
+    ctx.scale(px / 108, px / 108)
+    cairo_path(ctx, r)
+    ctx.set_source_rgb(1, 1, 0)
+    ctx.fill()
+    surf.write_to_png(os.path.join(HERE, "sokki-icon.png"))
+    print("wrote tools/icon/sokki-icon.png")
+
+
 if __name__ == "__main__":
     r = ring()
     emit_vectors(r)
     emit_loader(r)
+    emit_readme_icon(r)

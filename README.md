@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="120" alt="白い熊 速記 icon" />
+<img src="tools/icon/sokki-icon.png" width="120" alt="白い熊 速記 icon" />
 
 # 白い熊 速記
 
@@ -13,7 +13,7 @@ reorder by dragging, and an eight-category backup with identity-checked sister-a
 
 Installs **side-by-side** with upstream (app id `shiroikuma.sokki`).
 
-**📥 Latest release: [`0.9.14+000`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
+**📥 Latest release: [`0.9.14+002`](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-sokki/releases)
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange?style=flat-square" alt="License" /></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
@@ -203,25 +203,20 @@ advertises needing no broad storage permission.
 
 ---
 
-## ⬛ Black-yellow identity, written rather than constructed
+## ⬛ Black-yellow identity: 速, written with a heavy brush
 
-The launcher icon is an X that was **actually written**: two brush strokes, the first dominant, both
-bowed the way a hand bows them, crossing a little above centre and carrying on past the end. Filled
-outlines rather than a stroked path, because the width has to vary along each leg.
+The launcher icon is the kanji **速** — the first of 速記 — in a heavy brush hand, traced as one
+yellow outline on black, the way the sister apps' marks are drawn. The strokes are swelled until
+they run together, as if the kanji were written in one swipe, and the outline goes round the whole
+of it. The themed icon of Material You is the same outline.
 
-It sits on the same 速記 paper the app now rules its pages with, so the icon says what the app is
-for. Paper and mark are separate layers, which is also what makes the parallax on supporting
-launchers read right — the mark slides over the paper, which is what it is. The monochrome layer for
-themed icons drops the ruling on purpose: Material You flattens that layer to a single tint, which
-would fuse paper and ink into a striped tile with the X lost inside it.
+The 24-frame launch animation **writes** the same 速: a broad brush follows the kanji's ten strokes
+in their own stroke order and uncovers the outline beneath it, holds it, then dims, so the loop
+wraps without a hard cut.
 
-The 24-frame launch animation is cut from the same geometry and **writes** the mark rather than
-tracing it — stroke one, then stroke two crossing it, held, then dimmed. Its rules fade out towards
-both ends of the frame, so nothing gives away that the frames are a square on a fullscreen stage,
-and the paper does not fade with the ink, which is what makes the loop wrap seamlessly.
-
-None of it is drawn by hand: `tools/icon/` holds the stroke model and the two emitters, and
-re-running them reproduces every shipped byte of the icon and the splash.
+None of it is drawn by hand: `tools/icon/emit_icon.py` builds the outline from the 李旭科 brush font
+and the stroke order from KanjiVG (CC BY-SA 3.0, Ulrich Apel and contributors), and re-running it
+reproduces every shipped byte of the icon and the splash.
 
 ---
 
